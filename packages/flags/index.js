@@ -17,7 +17,13 @@ function envOverride(flagName, env = {}) {
   return undefined;
 }
 
+// 사용자 ID가 플래그의 users 목록에 있는지 본다 (Permission Flag)
+function isTargeted(flag, userId) {
+  return Boolean(userId) && (flag.users || []).includes(userId);
+}
+
 module.exports = {
   hashUserId,
   envOverride,
+  isTargeted,
 };
