@@ -31,3 +31,7 @@ jobs:
       # 커버리지가 80% 아래면 Jest가 실패한다 (package.json의 coverageThreshold)
       - name: Run unit tests with coverage
         run: npm run test:coverage
+
+      # 13주차 A/B 시뮬레이션: 계산 로직과 재현성(같은 시드 → 같은 로그) 검사
+      - name: Run experiment self-check
+        run: node --test ../../experiments/week13-ab/week13.test.js
