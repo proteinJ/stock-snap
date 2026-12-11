@@ -31,9 +31,23 @@ function isEnabled(flags, flagName, { userId, env } = {}) {
   return isTargeted(flag, userId) || flag.enabled === true;
 }
 
+// 해시 값(0-99)이 누적 가중치 범위 안에 드는 variant를 고른다. 같은 사용자는 항상 같은 variant를 받는다
+function getVariant(experiments, experimentName, userId) {
+  const exp = experiments[experimentName];
+  if (!exp) return 'A';
+  const hash = hashUserId(userId);
+  let cumulative = 0;
+  for (let i = 0; i < exp.variants.length; i++) {
+    cumulative += exp.weights[i];
+    if (hash < cumulative) return exp.variants[i];
+  }
+  return exp.variants[0];
+}
+
 module.exports = {
   hashUserId,
   envOverride,
   isTargeted,
   isEnabled,
+  getVariant,
 };
