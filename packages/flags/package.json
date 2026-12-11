@@ -1,0 +1,38 @@
+{
+  "name": "@proteinj/stock-snap-flags",
+  "version": "1.0.0",
+  "description": "Stock Snap 사이트에서 쓰는 Feature Flag와 A/B 테스트 함수 모음",
+  "main": "index.js",
+  "files": [
+    "index.js"
+  ],
+  "scripts": {
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/proteinJ/stock-snap.git",
+    "directory": "packages/flags"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "license": "MIT",
+  "jest": {
+    "collectCoverageFrom": [
+      "index.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 80,
+        "lines": 80,
+        "statements": 80
+      }
+    }
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
