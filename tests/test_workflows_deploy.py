@@ -14,14 +14,23 @@ def _load(name: str) -> dict:
     return workflow
 
 
-def test_docker_workflow_pushes_to_ghcr_from_main_only() -> None:
+def test_docker_workflow_builds_checks_then_pushes_to_ghcr() -> None:
     workflow = _load("docker.yml")
 
     assert workflow["on"]["push"]["branches"] == ["main"]
+    assert workflow["on"]["push"]["tags"] == ["v*"]
     assert "workflow_dispatch" in workflow["on"]
     assert "pull_request" not in workflow["on"]
     assert workflow["permissions"] == {"contents": "read", "packages": "write"}
-    assert workflow["env"]["IMAGE"] == "ghcr.io/proteinj/stock-snap"
+    assert workflow["env"] == {"REGISTRY": "ghcr.io", "IMAGE": "ghcr.io/proteinj/stock-snap"}
+
+    steps = workflow["jobs"]["build-push"]["steps"]
+    uses = [step.get("uses", "").split("@")[0] for step in steps]
+    assert uses[:3] == ["actions/checkout", "docker/login-action", "docker/build-push-action"]
+    # 푸시는 헬스 체크 뒤에만 한다
+    assert steps[2]["with"].get("push") is None
+    assert "curl" in steps[3]["run"]
+    assert "docker push" in steps[4]["run"]
 
 
 def test_dependabot_groups_minor_and_patch_updates() -> None:
@@ -64,6 +73,7 @@ def test_healthcheck_skips_without_url_and_opens_incident_on_failure() -> None:
     assert job["if"] == "vars.VERCEL_URL != ''"
     check_step, issue_step = job["steps"]
     assert "/api/health" in check_step["run"]
+    assert "seq 1 30" in check_step["run"]
     assert issue_step["if"] == "failure()"
     assert "--label incident" in issue_step["run"]
 
