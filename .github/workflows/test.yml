@@ -1,0 +1,33 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/flags
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: packages/flags/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 커버리지가 80% 아래면 Jest가 실패한다 (package.json의 coverageThreshold)
+      - name: Run unit tests with coverage
+        run: npm run test:coverage
