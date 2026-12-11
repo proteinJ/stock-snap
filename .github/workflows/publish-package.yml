@@ -1,0 +1,38 @@
+name: publish-package
+
+# flags-v1.0.0 같은 태그를 올리거나 Actions 탭에서 직접 실행하면 GitHub Packages에 배포한다
+on:
+  push:
+    tags: ['flags-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/flags
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@proteinj'
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Check tag matches package version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "flags-v$(node -p "require('./package.json').version")"
+
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
