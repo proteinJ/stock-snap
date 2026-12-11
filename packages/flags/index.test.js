@@ -209,3 +209,27 @@ describe('createAnalytics', () => {
     expect(analytics.track('page_viewed').event).toBe('page_viewed');
   });
 });
+
+describe('site copy and rollout config', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8');
+
+  test('keeps site/flags.js identical to index.js (run npm run sync-site)', () => {
+    expect(read('../../site/flags.js')).toBe(read('index.js'));
+  });
+
+  test('defines at least 3 flags and experiments with matching weights', () => {
+    const config = require('../../site/flags.config.js');
+
+    expect(Object.keys(config.flags).length).toBeGreaterThanOrEqual(3);
+    for (const flag of Object.values(config.flags)) {
+      expect(typeof flag.enabled).toBe('boolean');
+      expect(['release', 'ops', 'permission']).toContain(flag.type);
+    }
+    for (const experiment of Object.values(config.experiments)) {
+      expect(experiment.variants.length).toBeGreaterThanOrEqual(2);
+      expect(experiment.weights).toHaveLength(experiment.variants.length);
+    }
+  });
+});
