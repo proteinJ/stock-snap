@@ -58,11 +58,12 @@ python3 -m http.server 8000 --directory site
 - 페이지 맨 아래 "플래그 상태"를 펼치면 사용자 ID, 플래그 값, variant, 쌓인 이벤트 수가 보입니다.
 - `?user=`를 안 붙이면 임의 ID(`anon-...`)를 만들어 브라우저에 저장하고 계속 씁니다.
 
-## 4. 강의자료에 없어서 정한 것, 다르게 한 것
+## 4. 강의자료와 다르게 한 것
 
-- 목표 달성 이벤트의 이름 `experiment_converted`는 직접 정했습니다. 강의자료에는 노출 이벤트 이름(`experiment_viewed`)만 있습니다.
-- 환경 변수 > 대상 사용자 > `enabled` 순서도 직접 정했습니다. 강의자료에는 방식별 예제만 있고 섞어 쓸 때의 순서는 없습니다.
-- 네 번째 유형은 슬라이드 표기대로 Permission Flag라고 썼습니다. 시험 공지의 용어 목록에는 Permissioning Flag로 적혀 있습니다.
-- 강의자료의 `FeatureFlags`, `ABTest` 클래스(p.14, p.21) 대신 설정을 인자로 받는 함수로 만들었습니다. 해시 식과 누적 가중치 계산은 슬라이드와 같고, 숫자 ID도 해싱되도록 문자열 변환만 더했습니다(1.0.1).
-- 강의자료 과제는 React/Vue 컴포넌트에서 쓰는 것인데(p.37), 이 사이트는 정적 HTML이라 플래그 이름과 같은 id의 영역을 보이거나 숨기는 방식으로 적용했습니다.
-- 롤아웃 비율(p.14), Canary·Ring 배포(p.25~26), 플래그 관리 플랫폼 연동(p.15~16)은 선택 과제라서 하지 않았습니다.
+- 목표 달성 이벤트 이름 `experiment_converted`와 판정 순서(환경 변수 > 대상 사용자 > `enabled`)는 강의자료에 없어서 정했습니다.
+- 정적 HTML 사이트라서 React 컴포넌트(p.37) 대신 플래그 이름과 같은 id의 영역을 보이거나 숨깁니다.
+- 선택 과제(Canary 롤아웃·자동 롤백)는 하지 않았습니다.
+
+## 제출 URL
+
+- https://github.com/proteinJ/stock-snap/blob/main/docs/assignments/week11.md

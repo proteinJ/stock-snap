@@ -5,7 +5,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { START, DAY } = require('./simulate');
 
 // M2 근거 펼침률 = experiment_converted ÷ experiment_viewed (PRD 05의 expand_reason ÷ view_recommendations)
 function summarize(events) {
@@ -39,8 +38,8 @@ function variantsByUser(events) {
   return result;
 }
 
-function weekOf(timestamp) {
-  return Math.floor((timestamp - START) / (7 * DAY)) + 1;
+function weekOf(day) {
+  return Math.ceil(day / 7);
 }
 
 const percent = (rate) => (rate === null || rate === undefined ? '-' : `${(rate * 100).toFixed(1)}%`);
@@ -69,8 +68,8 @@ function report(events) {
     '| 기간 | variant | 사용자 | 노출 (experiment_viewed) | 펼침 (experiment_converted) | M2 |',
     '|---|---|---|---|---|---|',
     ...metricRows('전체 14일', total),
-    ...metricRows('1주차', summarize(events.filter((event) => weekOf(event.timestamp) === 1))),
-    ...metricRows('2주차', summarize(events.filter((event) => weekOf(event.timestamp) === 2))),
+    ...metricRows('1주차', summarize(events.filter((event) => weekOf(event.day) === 1))),
+    ...metricRows('2주차', summarize(events.filter((event) => weekOf(event.day) === 2))),
     '',
     `- 개선율(Lift) = ((B - A) / A) × 100 = ${liftValue === null ? '계산 불가' : `${liftValue.toFixed(1)}%`}`,
     `- 추천 카드 노출 합계 ${views}회. PRD의 판정 조건은 30회 이상이다 (${views >= 30 ? '충족' : '미달'})`,
