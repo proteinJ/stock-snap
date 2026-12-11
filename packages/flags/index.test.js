@@ -28,6 +28,10 @@ describe('hashUserId', () => {
     expect(low).toBeGreaterThan(400);
     expect(low).toBeLessThan(600);
   });
+
+  test('hashes a numeric user id the same as its string form', () => {
+    expect(flags.hashUserId(12345)).toBe(flags.hashUserId('12345'));
+  });
 });
 
 describe('envOverride', () => {
