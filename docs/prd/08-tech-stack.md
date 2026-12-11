@@ -2,7 +2,7 @@
 
 | 제품 | 버전 | 최종 수정 | 관련 가설 |
 |---|---|---|---|
-| Stock Snap | 0.1 | 2026-12-11 | 전체 |
+| Stock Snap | 0.1 | 2026-12-12 | 전체 |
 
 선택 원칙: ① 2주 내 첫 사용자 도달 ② 분석 이벤트 심기 쉬움 ③ Feature Flag 가능 ④ 팀이 이미 아는 것 ⑤ 무료/종량제 시작
 
@@ -14,11 +14,11 @@
 flowchart LR
   P[공공데이터포털 주식시세 API] --> B[GitHub Actions 예약 배치<br/>Python, pandas, DuckDB]
   D[OpenDART API] --> B
-  B --> R[(저장소<br/>날짜별 Parquet + 화면용 JSON)]
+  B --> R[(저장소<br/>일별 종가·공시 JSON + 화면용 JSON)]
   R --> S[GitHub Pages<br/>HTML/JS + Chart.js]
   U[사용자 브라우저] --> S
   S -. 이벤트 .-> A[쿠키 없는 페이지 분석]
-  F[플래그 JSON] --> S
+  F[플래그 설정 파일] --> S
 ```
 
 ## 2. 계층별 스택
@@ -27,10 +27,10 @@ flowchart LR
 |---|---|---|---|---|---|
 | 프론트엔드 | 정적 HTML/JS + Chart.js | ④ 정해진 스택. ① 빌드 도구 없이 바로 배포 | 정적 사이트 생성기 — 페이지가 4장을 넘기 전에는 필요 없다 | 0원 (확인 필요) | 페이지가 4장을 넘으면 생성기 검토 |
 | 백엔드 / API | 없음 (GitHub Actions 예약 배치로 대체) | 사용자 원칙. ⑤ 고정비 없음 | FastAPI 서버 — 원칙에 어긋나고 하루 1회 갱신에는 과하다 | 0원, 공개 저장소의 표준 러너는 무료 [2] | 요청 시점 계산이 필요한 가설이 생길 때 |
-| 데이터 | 저장소에 커밋한 날짜별 Parquet + 화면용 JSON. 조회는 pandas(MS0), DuckDB(MS1부터). 소스는 공공데이터포털 주식시세 API와 OpenDART | ④ 정해진 스택. 관심 종목을 20개로 묶어 크기를 누른다 | 별도 DB 서버 — 원칙에 어긋난다 | 시세 API 무료 [5], OpenDART 원칙적 무료 [6], 시세 API 일일 호출 한도 (확인 필요) | 시세 자료는 재배포 금지 조항이 있다 [5] → `10-risks-and-pivot.md` R1. 저장소 1 GB 미만 권장 [4]. OpenDART 요청 제한은 보통 20,000건 [7] |
+| 데이터 | 저장소에 커밋한 일별 종가·공시 JSON + 화면용 JSON (시세 원본 응답은 커밋하지 않는다, R1). 조회는 pandas(MS0), DuckDB(MS1부터). 소스는 공공데이터포털 주식시세 API와 OpenDART | ④ 정해진 스택. 관심 종목을 20개로 묶어 크기를 누른다 | 별도 DB 서버 — 원칙에 어긋난다 | 시세 API 무료 [5], OpenDART 원칙적 무료 [6], 시세 API 일일 호출 한도 (확인 필요) | 시세 자료는 재배포 금지 조항이 있다 [5] → `10-risks-and-pivot.md` R1. 저장소 1 GB 미만 권장 [4]. OpenDART 요청 제한은 보통 20,000건 [7] |
 | 인증 | 없음 (공개 읽기 전용). API 키는 Actions Secrets | 가설에 로그인이 필요 없다 | 로그인 — 03 Out | 0원 (확인 필요) | 사용자를 구분할 수 없어 재방문은 브라우저 단위 추정이다. H5 통과 후 개인화가 가설이 되면 검토 |
 | 호스팅 / 배포 | GitHub Pages (기존 deploy 워크플로) | ④ 이미 배포 중. ⑤ | Vercel, Netlify — 옮길 이유가 없다 | 0원 (확인 필요), 사이트 1 GB·월 100 GB 소프트 한도 [1] | 한도에 가까워지면 화면용 JSON을 최근 구간만 남긴다 |
-| 분석 · 실험 | 쿠키 없는 페이지 분석 스크립트(GoatCounter 후보, 미확정) + Google Forms + GitHub Traffic API | ② 스크립트 한 줄과 이름만 있는 이벤트로 충분하다 | PostHog — Feature Flag와 코호트가 있지만 10명 단계에는 과하다 | GoatCounter 호스팅은 "reasonable public usage"에 무료 [8], Google Forms 0원 (확인 필요) | 이벤트에 속성을 붙일 수 없다 [13]. Traffic API는 최근 14일만 준다 [10]. 동시 실험이 3개를 넘으면 전용 도구 검토 |
+| 분석 · 실험 | 쿠키 없는 페이지 분석 스크립트(GoatCounter 후보, 미확정) + Google Forms + GitHub Traffic API | ② 스크립트 한 줄과 이름만 있는 이벤트로 충분하다 | PostHog — Feature Flag와 코호트가 있지만 10명 단계에는 과하다 | GoatCounter 호스팅은 "reasonable public usage"에 무료 [8], Google Forms 0원 (확인 필요) | 이벤트에 임의 속성을 붙일 수 없다 (title·referrer만 보낼 수 있다) [13]. Traffic API는 최근 14일만 준다 [10]. 동시 실험이 3개를 넘으면 전용 도구 검토 |
 | CI/CD | GitHub Actions (기존 CI, 배포, 예약 수집) | ④ 이미 쓰고 있다 | 없음 — 원칙상 GitHub만 쓴다 | 0원, 공개 저장소의 표준 러너는 무료 [2] | 예약 실행은 늦어질 수 있고, 60일간 저장소 활동이 없으면 꺼진다 [3]. 날짜는 데이터 기준일로 계산한다 |
 | AI / ML | snunlp/KR-FinBert-SC (Transformers, 러너에서 CPU 추론). MS1부터 | ④ 정해진 스택. MS0에서는 쓰지 않는다 (ADR-2) | 공시 유형 규칙 기반 분류 — P3로 남겨 둔다 | 0원 (확인 필요) | 모델 카드에 라이선스 표기가 없다 [11] (확인 필요). 러너 4코어·16 GB [12], 캐시 10 GB·7일 미사용 시 삭제 [9] |
 
@@ -66,7 +66,7 @@ flowchart LR
 ## 3. 분석 · 실험 · Feature Flag
 
 - 이벤트 수집: 쿠키 없는 페이지 분석 스크립트 — `04-requirements.md` §3 이벤트 표 기준. 이벤트는 이름만 보낸다
-- Feature Flag: 저장소의 플래그 JSON 파일을 페이지가 읽어 기능을 켜고 끈다 (MS2의 근거 펼침, MS3의 성적표). 이번 범위에서는 켜고 끄기만 한다. 노출 비율을 나누는 A/B는 방문자가 50명을 넘을 때 브라우저의 익명 ID를 해시해 나눈다
+- Feature Flag: 저장소의 플래그 설정 파일(`site/flags.config.js`)을 페이지가 읽어 기능을 켜고 끈다 (MS2의 근거 펼침, MS3의 성적표). 이번 범위에서는 켜고 끄기만 한다. 노출 비율을 나누는 A/B는 방문자가 50명을 넘을 때 브라우저의 익명 ID를 해시해 나눈다
 - 배치 지표: M3·M4·M10·M11·M12는 예약 배치가 저장소에 남긴 파일에서 계산하고, 마일스톤 리뷰 때 `05-metrics.md` 기준값 열에 옮겨 적는다
 - 코호트: 첫 방문 주차 기준, 다음 주 재방문 (이벤트 두 개로 근사)
 - 저장소 조회 수: GitHub Traffic API를 주 1회 저장한다 (MS3, H5의 참고 자료)
