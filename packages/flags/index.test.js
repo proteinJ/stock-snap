@@ -160,3 +160,52 @@ describe('getVariant', () => {
     expect(flags.getVariant(partial, 'experiment-partial', 'proteinj')).toBe('A');
   });
 });
+
+describe('createAnalytics', () => {
+  test('records an event with its properties and a timestamp', () => {
+    // Arrange
+    const analytics = flags.createAnalytics();
+
+    // Act: 실험 노출 이벤트 기록
+    const record = analytics.track('experiment_viewed', {
+      experiment: 'experiment-reason-preview',
+      variant: 'B',
+      userId: 'proteinj',
+    });
+
+    // Assert
+    expect(record).toMatchObject({
+      event: 'experiment_viewed',
+      experiment: 'experiment-reason-preview',
+      variant: 'B',
+      userId: 'proteinj',
+    });
+    expect(typeof record.timestamp).toBe('number');
+    expect(analytics.events).toEqual([record]);
+  });
+
+  test('passes every event to the sink function', () => {
+    // Arrange: 저장을 맡을 가짜 함수
+    const sink = jest.fn();
+    const analytics = flags.createAnalytics(sink);
+
+    // Act
+    analytics.track('experiment_viewed', { userId: 'user-1' });
+    analytics.track('experiment_converted', { userId: 'user-1' });
+
+    // Assert
+    expect(sink).toHaveBeenCalledTimes(2);
+    expect(sink).toHaveBeenLastCalledWith(analytics.events[1]);
+  });
+
+  test('uses the given timestamp instead of the current time', () => {
+    const analytics = flags.createAnalytics();
+    const record = analytics.track('experiment_viewed', { userId: 'user-1', timestamp: 1796083200000 });
+    expect(record.timestamp).toBe(1796083200000);
+  });
+
+  test('records an event without properties', () => {
+    const analytics = flags.createAnalytics();
+    expect(analytics.track('page_viewed').event).toBe('page_viewed');
+  });
+});
