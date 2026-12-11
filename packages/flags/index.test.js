@@ -29,3 +29,21 @@ describe('hashUserId', () => {
     expect(low).toBeLessThan(600);
   });
 });
+
+describe('envOverride', () => {
+  test("returns true when the FEATURE_ variable is 'true'", () => {
+    const env = { FEATURE_SHOW_SCORECARD: 'true' };
+    expect(flags.envOverride('show-scorecard', env)).toBe(true);
+  });
+
+  test("returns false when the FEATURE_ variable is 'false'", () => {
+    const env = { FEATURE_ENABLE_RECOMMENDATION: 'false' };
+    expect(flags.envOverride('enable-recommendation', env)).toBe(false);
+  });
+
+  test('returns undefined when the variable is missing or has another value', () => {
+    expect(flags.envOverride('show-scorecard', {})).toBeUndefined();
+    expect(flags.envOverride('show-scorecard')).toBeUndefined();
+    expect(flags.envOverride('show-scorecard', { FEATURE_SHOW_SCORECARD: 'yes' })).toBeUndefined();
+  });
+});
