@@ -50,7 +50,18 @@ docker inspect --format '{{.State.Health.Status}}' stock-snap
 docker stop stock-snap
 ```
 
-- 로컬 실행 로그: (실행 후 붙여넣기)
+- 로컬 실행 결과 (2026-12-12, Docker 29.4.1):
+
+```text
+$ curl -sI http://localhost:8080/ | head -1
+HTTP/1.1 200 OK
+$ curl -s http://localhost:8080/dora.json | head -c 60
+[ { "week": "2026-W39", "deployment_frequency": 0, ...
+$ docker inspect --format '{{.State.Health.Status}}' stock-snap
+healthy
+$ docker exec stock-snap whoami
+nginx
+```
 - 워크플로 실행 URL: (첫 실행 후 채우기)
 - 패키지 URL: https://github.com/proteinJ/stock-snap/pkgs/container/stock-snap (첫 푸시 후 생성)
 
