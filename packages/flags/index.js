@@ -56,7 +56,7 @@ function createAnalytics(sink) {
   return { track, events };
 }
 
-module.exports = {
+const api = {
   hashUserId,
   envOverride,
   isTargeted,
@@ -64,3 +64,11 @@ module.exports = {
   getVariant,
   createAnalytics,
 };
+
+// Node에서는 require로, 브라우저에서는 <script>로 불러 쓴다
+/* istanbul ignore else: 브라우저 쪽 분기는 Jest(Node)에서 실행되지 않는다 */
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = api;
+} else {
+  globalThis.StockSnapFlags = api;
+}
