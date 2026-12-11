@@ -2,7 +2,30 @@
 
 ## ① npm 패키지 GitHub Packages 배포
 
-flags-tdd 브랜치
+| 항목 | 위치 |
+|---|---|
+| 패키지 | [`packages/flags`](../../packages/flags) (`@proteinj/stock-snap-flags`) |
+| 배포 워크플로 | [`.github/workflows/publish-package.yml`](../../.github/workflows/publish-package.yml) — `flags-v*` 태그를 올리면 테스트 후 `npm publish`, 태그와 `package.json` 버전이 다르면 실패 |
+| 버전 업데이트 | 1.0.0 → 1.0.1 (숫자 사용자 ID 해싱 버그 수정) |
+
+배포 순서 (flags 브랜치를 main에 **Rebase and merge**한 뒤):
+
+```bash
+git fetch origin
+git tag flags-v1.0.0 "$(git log origin/main --format=%H --grep='GitHub Packages 배포 워크플로 추가' -1)"
+git push origin flags-v1.0.0
+```
+
+위 실행이 성공한 것을 Actions 탭에서 확인한 뒤:
+
+```bash
+git tag flags-v1.0.1 origin/main
+git push origin flags-v1.0.1
+```
+
+- 1.0.0 실행 URL: (첫 배포 후 채우기)
+- 1.0.1 실행 URL: (배포 후 채우기)
+- 패키지 URL: https://github.com/proteinJ/stock-snap/pkgs/npm/stock-snap-flags (첫 배포 후 생성)
 
 ## ② Docker 이미지 자동 빌드/푸시와 로컬 실행 검증
 
@@ -54,7 +77,7 @@ gh issue list --label security
 
 ## 올리기 전에 할 일
 
-1. flags-tdd 브랜치를 먼저 머지합니다. `packages/flags`가 없으면 Dependabot의 npm 항목이 오류로 표시되고, 보안 스캔은 건너뜁니다.
+1. flags-tdd 브랜치를 먼저 **Rebase and merge**로 합칩니다. Squash로 합치면 TDD 커밋과 1.0.0 커밋이 사라집니다. `packages/flags`가 없으면 Dependabot의 npm 항목이 오류로 표시되고, 보안 스캔은 건너뜁니다.
 2. Settings → General → **Allow auto-merge**를 켭니다. (지금은 꺼져 있습니다.)
 3. main에 필수 상태 체크가 있는 브랜치 보호 규칙을 겁니다. (지금은 보호 규칙이 없습니다.)
    규칙이 없으면 `--auto`가 CI를 기다리지 않거나 실패할 수 있습니다. 어느 쪽인지는 확인이 필요합니다.
@@ -62,4 +85,4 @@ gh issue list --label security
 
 ## 제출 URL
 
-- 웹사이트: https://proteinj.github.io/stock-snap/
+- 이 문서: https://github.com/proteinJ/stock-snap/blob/main/docs/assignments/week09.md
