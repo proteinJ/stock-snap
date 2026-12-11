@@ -1,0 +1,46 @@
+name: healthcheck
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    # 저장소 변수 VERCEL_URL(예: https://stock-snap.vercel.app)이 없으면 건너뛴다
+    if: vars.VERCEL_URL != ''
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_URL: ${{ vars.VERCEL_URL }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Check /api/health
+        run: |
+          url="${VERCEL_URL%/}/api/health"
+          for attempt in 1 2 3; do
+            if body=$(curl --fail --silent --show-error --max-time 10 "$url") \
+              && echo "$body" | jq -e '.status == "ok"' > /dev/null; then
+              echo "$attempt번째 시도 성공: $body" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "$attempt번째 시도 실패"
+            sleep 10
+          done
+          exit 1
+
+      - name: Open incident issue
+        if: failure()
+        run: |
+          title="배포 헬스체크 실패"
+          body="${VERCEL_URL%/}/api/health 가 3번 연속 응답하지 않았습니다. ($(date -u +%FT%TZ), [실행 로그]($RUN_URL))"
+          number=$(gh issue list --label incident --state open --search "in:title $title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --label incident --body "$body"
+          fi
