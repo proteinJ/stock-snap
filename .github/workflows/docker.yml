@@ -1,0 +1,43 @@
+name: docker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'site/**'
+      - 'metrics/dora.json'
+      - '.github/workflows/docker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  # ghcr.io 이미지 이름은 소문자만 되므로 github.repository(proteinJ/...)를 쓰지 않는다
+  IMAGE: ghcr.io/proteinj/stock-snap
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t "$IMAGE:latest" -t "$IMAGE:sha-${GITHUB_SHA::7}" .
+
+      - name: Smoke test
+        run: |
+          docker run -d --name web -p 8080:80 "$IMAGE:latest"
+          curl --fail --silent --retry 5 --retry-all-errors --retry-delay 1 http://localhost:8080/ > /dev/null
+          curl --fail --silent http://localhost:8080/dora.json | python3 -m json.tool > /dev/null
+          docker rm -f web
+
+      - name: Push to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push --all-tags "$IMAGE"
