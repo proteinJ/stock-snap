@@ -2,9 +2,11 @@
 
 // 사용자 ID를 0-99 사이 정수로 해싱한다. 같은 ID는 항상 같은 값이 나온다
 function hashUserId(userId) {
+  // 숫자 ID는 length가 없어서 전부 0이 되므로 문자열로 바꿔서 해싱한다
+  const id = String(userId);
   let hash = 0;
-  for (let i = 0; i < userId.length; i++) {
-    hash = ((hash << 5) - hash) + userId.charCodeAt(i);
+  for (let i = 0; i < id.length; i++) {
+    hash = ((hash << 5) - hash) + id.charCodeAt(i);
   }
   return Math.abs(hash % 100);
 }
