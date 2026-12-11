@@ -34,6 +34,14 @@ jobs:
             cp metrics/dora.json site/dora.json
           fi
 
+      # 저장소 변수(Settings > Variables)의 FEATURE_* 값을 플래그용 환경 변수 파일로 만든다
+      - name: Inject feature flag env
+        env:
+          VARS_JSON: ${{ toJSON(vars) }}
+        run: |
+          python3 -c "import json, os; print('window.FEATURE_ENV = ' + json.dumps({k: v for k, v in json.loads(os.environ['VARS_JSON']).items() if k.startswith('FEATURE_')}) + ';')" > site/env.js
+          cat site/env.js
+
       - name: Check built site
         run: |
           test -f site/index.html
