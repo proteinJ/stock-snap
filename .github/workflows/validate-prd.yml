@@ -22,6 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate PRD structure
+        shell: bash # pipefail: tee 때문에 검증 실패가 통과로 보이지 않게
         run: |
           python3 .claude/skills/lean-prd/scripts/validate_prd.py docs/prd | tee docs/prd/VALIDATION.txt
       - name: Upload validation report
