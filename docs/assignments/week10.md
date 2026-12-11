@@ -1,5 +1,7 @@
 # 10주차 과제: 배포 자동화
 
+괄호 안의 `p.N`은 10주차 강의자료(Deploying to Any Platform)의 슬라이드 번호입니다.
+
 ## ① 프런트엔드 자동 배포와 PR 프리뷰
 
 | 항목 | 위치 | 내용 |
@@ -8,7 +10,8 @@
 | Vercel 자동 배포 | [`vercel.json`](../../vercel.json) | Git 연동으로 main 푸시마다 Production 배포 |
 | PR 프리뷰 | Vercel Git 연동 | PR마다 Preview 배포가 만들어지고 PR에 주소가 댓글로 달림 |
 
-연결 절차는 [`docs/deploy/vercel.md`](../deploy/vercel.md)에 있습니다.
+- Pages 워크플로는 강의자료(p.6)의 구성을 따릅니다: main 푸시·수동 트리거, `pages: write`·`id-token: write` 권한, `concurrency`, Build Job과 Deploy Job 분리.
+- Vercel은 강의의 실습 과제 2(p.32–36)처럼 저장소를 import해서 PR 프리뷰와 Production 배포를 받습니다. Actions + Secrets 방식(p.10)과의 차이와 연결 절차는 [`docs/deploy/vercel.md`](../deploy/vercel.md)에 있습니다.
 
 - Pages URL: https://proteinj.github.io/stock-snap/
 - Vercel Production URL: (연결 후 채우기)
@@ -18,8 +21,8 @@
 
 [`docs/deploy/docker-strategy.md`](../deploy/docker-strategy.md)
 
-빌드 → 스모크 테스트 → 레지스트리 → 배포 → 헬스체크 → 롤백 흐름과 태그 규칙을 정리했습니다.
-이미지 빌드·푸시([`docker.yml`](../../.github/workflows/docker.yml))까지 구현했고 컨테이너 배포와 롤백은 설계만 했습니다.
+강의자료의 Docker 배포 파이프라인(p.18), 환경별 배포(p.26), 무중단 배포 3전략(p.27–30), Health Check & Rollback(p.31)을 이 프로젝트에 맞춰 정리했습니다.
+무중단 배포는 Blue-Green을 골랐습니다. 이미지 빌드·푸시([`docker.yml`](../../.github/workflows/docker.yml))까지 구현했고 컨테이너 배포와 Auto Rollback은 설계만 했습니다.
 
 ## ③ 외부 클라우드 서버리스 배포 자동화와 헬스체크/모니터링
 
@@ -29,7 +32,9 @@
 |---|---|---|
 | 서버리스 함수 | [`api/health.js`](../../api/health.js) | `GET /api/health`가 상태, 버전(커밋 SHA), 시각을 JSON으로 반환 |
 | 배포 자동화 | Vercel Git 연동 + `vercel.json` | 푸시하면 사이트와 함수가 같이 배포됨 |
-| 헬스체크/모니터링 | [`.github/workflows/healthcheck.yml`](../../.github/workflows/healthcheck.yml) | 매시 17분과 수동 실행. 10초 간격으로 3번 확인하고 모두 실패하면 `incident` 이슈 생성 |
+| 헬스체크/모니터링 | [`.github/workflows/healthcheck.yml`](../../.github/workflows/healthcheck.yml) | 매시 17분과 수동 실행. 강의자료(p.31)처럼 `curl`로 30회(5분간) 확인하고, 끝까지 실패하면 `if: failure()`로 `incident` 이슈 생성 |
+
+자동 롤백은 넣지 않았습니다. 배포를 Vercel이 하기 때문에 워크플로에 되돌릴 배포 단계가 없어서, 실패하면 `incident` 이슈로 알리는 데까지만 합니다.
 
 확인 방법:
 

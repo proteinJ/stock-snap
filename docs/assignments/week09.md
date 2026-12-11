@@ -10,16 +10,17 @@ flags-tdd 브랜치
 |---|---|
 | 이미지 정의 | [`Dockerfile`](../../Dockerfile), [`.dockerignore`](../../.dockerignore) |
 | 자동 빌드/푸시 | [`.github/workflows/docker.yml`](../../.github/workflows/docker.yml) |
-| 이미지 주소 | `ghcr.io/proteinj/stock-snap` (`latest`, `sha-<커밋 7자리>`) |
+| 이미지 주소 | `ghcr.io/proteinj/stock-snap` (`latest`, 커밋 SHA, `v*` 태그를 푸시하면 그 버전) |
 
-- main에 `site/`, `metrics/dora.json`, `Dockerfile`이 바뀌어 푸시되거나 수동 실행하면 빌드 → 스모크 테스트 → GHCR 푸시 순서로 돕니다.
+- 워크플로는 10주차 강의자료의 "Actions로 Docker 배포"(p.18) 순서를 따랐습니다: `push`(main)·`tags: ['v*']` 트리거 → `docker/login-action`으로 GHCR 인증 → `docker/build-push-action`으로 빌드. 푸시 전에 컨테이너를 띄워 `curl`로 확인하는 단계는 제가 추가했습니다.
+- 이미지는 강의의 Dockerfile 설명(p.16)대로 alpine 기반에 루트가 아닌 사용자로 실행됩니다(`nginx-unprivileged`, 포트 8080). 빌드 단계가 없는 정적 사이트라 Multi-stage는 쓰지 않았습니다.
 - 인증은 `GITHUB_TOKEN`과 `packages: write` 권한만 씁니다. 따로 등록할 Secret은 없습니다.
 
 로컬 실행 검증:
 
 ```bash
 docker build -t stock-snap:local .
-docker run -d --rm --name stock-snap -p 8080:80 stock-snap:local
+docker run -d --rm --name stock-snap -p 8080:8080 stock-snap:local
 curl -sI http://localhost:8080/ | head -1
 curl -s http://localhost:8080/dora.json | head -c 200
 docker inspect --format '{{.State.Health.Status}}' stock-snap
