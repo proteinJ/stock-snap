@@ -19,8 +19,13 @@ validate_prd.py — lean-prd 스킬이 생성한 docs/prd/ 의 *형식*을 검�
     - 10의 Pivot 트리거에 숫자가 있는지
     - 11에 Cycle 0 블록과 검토 메모 섹션이 있는지
 
+추가 규칙 (CUSTOM_RULES, 2026-12-11):
+    - [threshold] 03 성공 기준 · 06 통과 임계값 · 09 종료 조건의 숫자가 05의 M# 목표치와 같은지,
+      05에 없는 M#를 다른 파일이 참조하지 않는지
+    - [cost] 08 월 비용 칸마다 출처 번호([n] → URL + 확인일) 또는 "확인 필요" 표시가 있는지
+    - [cycle] 11의 Cycle 1 이후 블록에 7개 필드와 결정이 있고 사이클 요약 표에 행이 있는지
+
 검사하지 않는 것 (내용):
-    - 03 성공 기준 · 05 목표치 · 06 임계값 · 09 종료 조건의 숫자가 서로 같은지
     - 기술 스택 근거가 타당한지, 가격이 맞는지
     - 가설이 정말 "가장 위험한" 것인지
   → 이것들은 SKILL.md 4단계(교차 참조 검사)에서 사람이/모델이 확인한다.
@@ -374,9 +379,124 @@ BASE_RULES = [
 #             r.fail(f"[team] 07 §1 '{row[0]}' 투입(FTE)에 숫자 없음")
 #     r.ok("[team] FTE 검사 완료")
 
+# "M3 D14 리텐션 ≥ **45%**" 처럼 굵게 쓴 숫자도 읽는다
+COMPARE_RE = re.compile(r"(M\d+)[^|\n]*?(?:≥|≤|>=|<=|>|<)\s*\**\s*(\d+(?:\.\d+)?)")
+NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+
+
+def metric_targets(prd: Path) -> dict[str, set[float]]:
+    """05 §2 표에서 M# → 목표(MVP) 칸에 적힌 숫자들."""
+    out: dict[str, set[float]] = {}
+    for row in table_rows(section(read(prd, "05-metrics.md"), "## 2. AARRR 지표")):
+        if len(row) >= 6 and M_ID_RE.fullmatch(row[0]):
+            out[row[0]] = {float(n) for n in NUM_RE.findall(row[5])}
+    return out
+
+
+def rule_thresholds_match_metrics(prd: Path, r: Report) -> None:
+    """같은 M#의 숫자가 03 · 06 · 09에서 05의 목표치와 같은지. 파일을 나눠 쓰면 가장 자주 어긋나는 곳."""
+    targets = metric_targets(prd)
+    if not targets:
+        r.fail("[threshold] 05 §2 표에서 M# 를 찾지 못함")
+        return
+    for name in ["01-problem-and-hypotheses.md", "03-solution-and-mvp.md", "06-experiment-plan.md",
+                 "09-milestones.md", "10-risks-and-pivot.md"]:
+        unknown = sorted(set(M_ID_RE.findall(read(prd, name))) - set(targets))
+        if unknown:
+            r.fail(f"[threshold] {name}: 05 §2에 없는 지표 참조 {', '.join(unknown)}")
+
+    def check(label: str, text: str) -> None:
+        for mid, num in COMPARE_RE.findall(text):
+            if mid in targets and float(num) not in targets[mid]:
+                r.fail(f"[threshold] {label}: {mid} 기준 {num} 이 05 §2 목표({sorted(targets[mid])})와 다름")
+
+    t03 = section(read(prd, "03-solution-and-mvp.md"), "## 4. MVP 성공 기준")
+    # "실패로 간주: M1 < 30" 줄은 실패 임계값이라 목표치와 다른 것이 정상
+    check("03 §4", "\n".join(line for line in t03.splitlines() if "실패" not in line))
+
+    for row in table_rows(section(read(prd, "06-experiment-plan.md"), "## 3. 판단 기준")):
+        if len(row) < 4:
+            continue
+        passes = [float(n) for n in NUM_RE.findall(row[2])]
+        mids = [m for m in M_ID_RE.findall(row[1]) if m in targets]
+        if not mids or not passes:
+            r.fail(f"[threshold] 06 §3 '{row[0]}': 지표 M# 또는 통과 숫자가 없음")
+            continue
+        allowed = set().union(*(targets[m] for m in mids))
+        if passes[0] not in allowed:
+            r.fail(f"[threshold] 06 §3 '{row[0]}': 통과 {row[2]} 가 05 §2의 {', '.join(mids)} 목표({sorted(allowed)})와 다름")
+        if not NUMBER_RE.search(row[3]):
+            r.fail(f"[threshold] 06 §3 '{row[0]}': 실패 임계값에 숫자가 없음 (회색 지대를 정할 수 없음)")
+
+    blocks = re.split(r"^### (MS\d)", section(read(prd, "09-milestones.md"), "## 2. 마일스톤 상세"), flags=re.M)
+    for mid, body in zip(blocks[1::2], blocks[2::2]):
+        m = re.search(r"종료 조건\s*:\s*(.*)", body)
+        if not m:
+            continue  # 기본 규칙이 이미 FAIL 처리
+        if not M_ID_RE.search(m.group(1)):
+            r.fail(f"[threshold] 09 {mid}: 종료 조건에 M# 인용이 없음")
+        check(f"09 {mid} 종료 조건", m.group(1))
+    r.ok("[threshold] 05 목표치와 03 · 06 · 09 숫자 대조 완료")
+
+
+def rule_cost_sources(prd: Path, r: Report) -> None:
+    """08 §2 월 비용 칸: 직접 확인한 값은 [n] 출처(URL + 확인일), 아니면 '확인 필요'. 기억으로 쓴 가격이 섞이는 것을 막는다."""
+    t08 = read(prd, "08-tech-stack.md")
+    sources = {}
+    for line in t08.splitlines():
+        m = re.match(r"\s*-\s*\[(\d+)\]\s*(.*)", line)
+        if m:
+            sources[m.group(1)] = m.group(2)
+    for row in table_rows(section(t08, "## 2. 계층별 스택")):
+        if len(row) < 6:
+            continue
+        cost = row[4]
+        refs = re.findall(r"\[(\d+)\]", cost)
+        if not refs and "확인 필요" not in cost:
+            r.fail(f"[cost] 08 §2 '{row[0]}': 월 비용에 출처 번호([n])도 '확인 필요'도 없음 → '{cost[:30]}'")
+        for n in refs:
+            src = sources.get(n)
+            if src is None:
+                r.fail(f"[cost] 08 §2 '{row[0]}': 출처 [{n}] 이 출처 목록에 없음")
+            elif not re.search(r"https?://", src) or not re.search(r"\d{4}-\d{2}-\d{2}", src):
+                r.fail(f"[cost] 08 출처 [{n}]: URL 또는 확인일(YYYY-MM-DD)이 없음")
+    r.ok("[cost] 08 비용 출처 검사 완료")
+
+
+CYCLE_FIELDS = ["가설", "Build", "Measure", "사전 임계값", "Learn", "결정", "변경된 섹션"]
+
+
+def rule_cycle_blocks(prd: Path, r: Report) -> None:
+    """11의 Cycle 1 이후 블록이 bml-cycle.md §4 형식(7개 필드)인지. 빠지면 나중에 결정 이유를 되짚을 수 없다."""
+    t11 = re.sub(r"<!--.*?-->", "", read(prd, "11-bml-log.md"), flags=re.S)
+    summary = {row[0] for row in table_rows(section(t11, "## 사이클 요약")) if row}
+    blocks = re.split(r"^## Cycle (\d+)(.*)$", t11, flags=re.M)
+    # blocks = [pre, '0', 제목 나머지, body, '1', 제목 나머지, body, ...]
+    for num, title, body in zip(blocks[1::3], blocks[2::3], blocks[3::3]):
+        if num == "0":
+            continue
+        body = body.split("\n## ")[0]
+        if not H_ID_RE.search(title):
+            r.fail(f"[cycle] Cycle {num}: 제목에 대상 가설 H# 없음")
+        for field in CYCLE_FIELDS:
+            if not re.search(rf"^- {re.escape(field)}", body, flags=re.M):
+                r.fail(f"[cycle] Cycle {num}: '- {field}' 줄 없음")
+        # Measure는 한 줄일 수도, 들여쓴 하위 목록일 수도 있다
+        measure = re.search(r"^- Measure.*(?:\n[ \t]+.*)*", body, flags=re.M)
+        if measure and not (M_ID_RE.search(measure.group(0)) and NUMBER_RE.search(measure.group(0))):
+            r.fail(f"[cycle] Cycle {num}: Measure 줄에 M# 와 측정값이 없음")
+        decision = re.search(r"^- 결정.*", body, flags=re.M)
+        if decision and not re.search(r"Persevere|Pivot|Kill|재실험", decision.group(0)):
+            r.fail(f"[cycle] Cycle {num}: 결정이 Persevere / Pivot / Kill / 재실험 중 하나가 아님")
+        if num not in summary:
+            r.fail(f"[cycle] Cycle {num}: '사이클 요약' 표에 행이 없음")
+    r.ok("[cycle] 사이클 블록 검사 완료")
+
+
 CUSTOM_RULES: list = [
-    # rule_events_match,
-    # rule_team_fte,
+    rule_thresholds_match_metrics,
+    rule_cost_sources,
+    rule_cycle_blocks,
 ]
 
 # ---------------------------------------------------------------------------
