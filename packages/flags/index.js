@@ -44,10 +44,23 @@ function getVariant(experiments, experimentName, userId) {
   return exp.variants[0];
 }
 
+// analytics.track('experiment_viewed', { ... })로 이벤트를 기록한다. sink가 있으면 저장(localStorage, 파일 등)을 맡긴다
+function createAnalytics(sink) {
+  const events = [];
+  function track(event, props = {}) {
+    const record = { event, timestamp: Date.now(), ...props };
+    events.push(record);
+    if (sink) sink(record);
+    return record;
+  }
+  return { track, events };
+}
+
 module.exports = {
   hashUserId,
   envOverride,
   isTargeted,
   isEnabled,
   getVariant,
+  createAnalytics,
 };
