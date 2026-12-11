@@ -22,8 +22,29 @@ function isTargeted(flag, userId) {
   return Boolean(userId) && (flag.users || []).includes(userId);
 }
 
+function isEnabled(flags, flagName, context = {}) {
+  const flag = flags[flagName];
+  if (flag) {
+    const override = envOverride(flagName, context.env);
+    if (override === true) {
+      return true;
+    } else if (override === false) {
+      return false;
+    } else {
+      if (isTargeted(flag, context.userId)) {
+        return true;
+      } else {
+        return flag.enabled === true;
+      }
+    }
+  } else {
+    return false;
+  }
+}
+
 module.exports = {
   hashUserId,
   envOverride,
   isTargeted,
+  isEnabled,
 };
