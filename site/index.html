@@ -7,12 +7,110 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; line-height: 1.6; color: #1f2328; }
     small { color: #59636e; }
+    h2 { font-size: 1.1rem; margin: 0 0 8px; }
+    .banner { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 8px 12px; }
+    .card { border: 1px solid #d1d9e0; border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+    button { font: inherit; padding: 4px 12px; cursor: pointer; }
+    pre { background: #f6f8fa; padding: 12px; overflow-x: auto; font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <h1>Stock Snap</h1>
   <p>공시 AI 분석으로 종목을 추천하고, 추천 성과를 매일 자동 검증하는 주식 분석 사이트입니다.</p>
+
+  <!-- Ops Flag: enable-recommendation -->
+  <section id="enable-recommendation" class="card">
+    <h2>오늘의 추천 <small>(예시 데이터)</small></h2>
+    <p><strong>예시전자</strong> · 관심 종목 후보</p>
+    <p id="reason-preview" hidden>근거 미리 보기: 최근 공시 감성 긍정, 5일선이 20일선을 상향 돌파</p>
+    <button id="reason-button" type="button">추천 근거 보기</button>
+    <ul id="reason-detail" hidden>
+      <li>공시 감성: 긍정 (공급 계약 체결 공시)</li>
+      <li>기술 지표: 5일 이동평균이 20일 이동평균을 상향 돌파, RSI 58</li>
+    </ul>
+  </section>
+  <p id="recommendation-paused" class="banner" role="status" hidden>추천 기능을 잠시 중단했습니다. 점검이 끝나면 다시 열립니다.</p>
+
+  <!-- Release Flag: show-scorecard -->
+  <section id="show-scorecard" class="card" hidden>
+    <h2>추천 성적표 <small>(예시 데이터)</small></h2>
+    <p>지난 추천 5건의 5거래일 평균 수익률 +1.8%, KOSPI 대비 +0.6%p</p>
+  </section>
+
+  <!-- Permission Flag: show-beta-watchlist -->
+  <section id="show-beta-watchlist" class="card" hidden>
+    <h2>관심 종목 <small>(베타)</small></h2>
+    <p>베타 프로그램 참여자에게만 보이는 기능입니다. 관심 종목을 등록하면 새 공시가 올라올 때 알려 드릴 예정입니다.</p>
+  </section>
+
   <p><a href="./dora.html">DORA Metrics Dashboard</a></p>
   <p><small>준비 중입니다. 학습용 프로젝트이며 투자 권유가 아닙니다.</small></p>
+
+  <details>
+    <summary>플래그 상태</summary>
+    <pre id="flag-state"></pre>
+  </details>
+
+  <script src="./env.js"></script>
+  <script src="./flags.config.js"></script>
+  <script src="./flags.js"></script>
+  <script>
+    (function () {
+      const F = StockSnapFlags;
+      const $ = (id) => document.getElementById(id);
+
+      // 사용자 ID는 ?user=아이디로 지정한다. 없으면 임의 ID를 만들어 브라우저에 저장해 둔다
+      let userId = new URLSearchParams(location.search).get('user') || localStorage.getItem('stock-snap-user');
+      if (!userId) userId = 'anon-' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('stock-snap-user', userId);
+
+      // Feature Flag: 플래그 이름과 같은 id를 가진 영역을 켜고 끈다
+      const flags = {};
+      for (const flagName of Object.keys(FLAG_CONFIG.flags)) {
+        flags[flagName] = F.isEnabled(FLAG_CONFIG.flags, flagName, { userId, env: window.FEATURE_ENV });
+        if ($(flagName)) $(flagName).hidden = !flags[flagName];
+      }
+      $('recommendation-paused').hidden = flags['enable-recommendation'];
+
+      // shortcut: 이벤트를 localStorage에 계속 쌓는다, 수집 서버가 생기면 전송으로 바꾼다
+      const loadEvents = () => JSON.parse(localStorage.getItem('stock-snap-events') || '[]');
+      const analytics = F.createAnalytics((record) => {
+        localStorage.setItem('stock-snap-events', JSON.stringify([...loadEvents(), record]));
+        console.log('analytics.track', record);
+      });
+
+      // A/B 테스트: A(대조군)는 버튼만, B(실험군)는 근거 한 줄을 미리 보여 준다
+      const experiment = 'experiment-reason-preview';
+      const variant = F.getVariant(FLAG_CONFIG.experiments, experiment, userId);
+
+      function showState() {
+        const events = loadEvents();
+        $('flag-state').textContent = JSON.stringify(
+          { userId, env: window.FEATURE_ENV, flags, experiment, variant, events: events.length, lastEvent: events.at(-1) },
+          null,
+          2
+        );
+      }
+
+      // 추천 카드가 꺼져 있으면 실험 화면이 안 보이므로 이벤트도 남기지 않는다
+      if (flags['enable-recommendation']) {
+        if (variant === 'B') {
+          $('reason-preview').hidden = false;
+          $('reason-button').textContent = '근거 자세히 보기';
+        }
+        // 노출(Exposure) 이벤트
+        analytics.track('experiment_viewed', { experiment, variant, userId });
+
+        $('reason-button').addEventListener('click', () => {
+          $('reason-detail').hidden = false;
+          // 목표 달성(Conversion) 이벤트
+          analytics.track('experiment_converted', { experiment, variant, userId });
+          showState();
+        });
+      }
+
+      showState();
+    })();
+  </script>
 </body>
 </html>
