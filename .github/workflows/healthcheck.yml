@@ -22,7 +22,8 @@ jobs:
       - name: Check /api/health
         run: |
           url="${VERCEL_URL%/}/api/health"
-          for attempt in 1 2 3; do
+          # 10초 간격으로 30번(5분간) 확인한다
+          for attempt in $(seq 1 30); do
             if body=$(curl --fail --silent --show-error --max-time 10 "$url") \
               && echo "$body" | jq -e '.status == "ok"' > /dev/null; then
               echo "$attempt번째 시도 성공: $body" >> "$GITHUB_STEP_SUMMARY"
@@ -37,7 +38,7 @@ jobs:
         if: failure()
         run: |
           title="배포 헬스체크 실패"
-          body="${VERCEL_URL%/}/api/health 가 3번 연속 응답하지 않았습니다. ($(date -u +%FT%TZ), [실행 로그]($RUN_URL))"
+          body="${VERCEL_URL%/}/api/health 가 30번(5분간) 응답하지 않았습니다. ($(date -u +%FT%TZ), [실행 로그]($RUN_URL))"
           number=$(gh issue list --label incident --state open --search "in:title $title" --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
             gh issue comment "$number" --body "$body"
