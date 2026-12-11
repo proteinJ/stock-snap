@@ -1,6 +1,6 @@
 {
   "name": "@proteinj/stock-snap-flags",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Stock Snap 사이트에서 쓰는 Feature Flag와 A/B 테스트 함수 모음",
   "main": "index.js",
   "files": [
