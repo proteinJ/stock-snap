@@ -24,6 +24,8 @@ validate_prd.py — lean-prd 스킬이 생성한 docs/prd/ 의 *형식*을 검�
       05에 없는 M#를 다른 파일이 참조하지 않는지
     - [cost] 08 월 비용 칸마다 출처 번호([n] → URL + 확인일) 또는 "확인 필요" 표시가 있는지
     - [cycle] 11의 Cycle 1 이후 블록에 7개 필드와 결정이 있고 사이클 요약 표에 행이 있는지
+    - [mvp0] 03의 In 항목이 MS0에서 검증하는 가설에만 묶여 있는지, 구축 기간 추정이 10일 이하인지
+      (1차 생성에서 8주치 기능 11개가 전부 In에 들어간 것을 보고 추가)
 
 검사하지 않는 것 (내용):
     - 기술 스택 근거가 타당한지, 가격이 맞는지
@@ -79,10 +81,12 @@ REQUIRED_LAYERS_08 = ["프론트엔드", "백엔드", "데이터", "인증", "�
 
 PLACEHOLDER_RE = re.compile(r"\{\{.*?\}\}")
 TODO_RE = re.compile(r"\bTODO\b|\bTBD\b")
-H_ID_RE = re.compile(r"\bH\d+\b")
-M_ID_RE = re.compile(r"\bM\d+\b")
-MS_ID_RE = re.compile(r"\bMS\d+\b")
-P_ID_RE = re.compile(r"\bP\d+\b")
+# 2026-12-11 수정: \b 는 한글도 단어 문자로 봐서 "H1은", "M7이"처럼 조사가 붙은 ID를 놓쳤다.
+# 앞뒤가 영문·숫자가 아닌지만 본다.
+H_ID_RE = re.compile(r"(?<![A-Za-z0-9_])H\d+(?![A-Za-z0-9_])")
+M_ID_RE = re.compile(r"(?<![A-Za-z0-9_])M\d+(?![A-Za-z0-9_])")
+MS_ID_RE = re.compile(r"(?<![A-Za-z0-9_])MS\d+(?![A-Za-z0-9_])")
+P_ID_RE = re.compile(r"(?<![A-Za-z0-9_])P\d+(?![A-Za-z0-9_])")
 NUMBER_RE = re.compile(r"\d")
 
 # ---------------------------------------------------------------------------
@@ -493,10 +497,33 @@ def rule_cycle_blocks(prd: Path, r: Report) -> None:
     r.ok("[cycle] 사이클 블록 검사 완료")
 
 
+def rule_mvp_is_ms0_scope(prd: Path, r: Report) -> None:
+    """03 §3의 In은 MVP 0(MS0에서 검증하는 가설)만. 뒤 마일스톤 기능까지 In이면 MVP가 아니라 완제품 계획이다."""
+    t03 = read(prd, "03-solution-and-mvp.md")
+    blocks = re.split(r"^### (MS\d)", section(read(prd, "09-milestones.md"), "## 2. 마일스톤 상세"), flags=re.M)
+    ms0 = dict(zip(blocks[1::2], blocks[2::2])).get("MS0", "")
+    m = re.search(r"검증 가설\s*:\s*(.*)", ms0)
+    ms0_h = set(H_ID_RE.findall(m.group(1))) if m else set()
+    if not ms0_h:
+        return  # 기본 규칙이 MS0 검증 가설 누락을 FAIL 처리
+    for row in table_rows(section(t03, "## 3. MVP 범위 (In / Out)")):
+        if len(row) >= 3 and row[1].lower().startswith("in"):
+            later = sorted(set(H_ID_RE.findall(row[2])) - ms0_h)
+            if later and not (set(H_ID_RE.findall(row[2])) & ms0_h):
+                r.fail(f"[mvp0] 03 §3 In '{row[0][:20]}': {', '.join(later)} 는 MS0 검증 가설({', '.join(sorted(ms0_h))})이 아님 → Out으로 보내고 비고에 마일스톤을 적을 것")
+    est = re.search(r"구축 기간 추정[^:\n]*:\s*(\d+(?:\.\d+)?)\s*일", t03)
+    if not est:
+        r.fail("[mvp0] 03 §3: '구축 기간 추정 (1인): N일' 줄이 없음")
+    elif float(est.group(1)) > 10:
+        r.fail(f"[mvp0] 03 §3: 구축 기간 {est.group(1)}일 — 상한 10영업일 초과")
+    r.ok("[mvp0] MVP 0 범위 검사 완료")
+
+
 CUSTOM_RULES: list = [
     rule_thresholds_match_metrics,
     rule_cost_sources,
     rule_cycle_blocks,
+    rule_mvp_is_ms0_scope,
 ]
 
 # ---------------------------------------------------------------------------

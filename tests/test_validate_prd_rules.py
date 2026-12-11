@@ -79,3 +79,23 @@ def test_cycle_rule_requires_all_fields_and_summary_row(tmp_path: Path) -> None:
 
     missing_row = _run(rule, tmp_path, {"11-bml-log.md": log(fields, summary_row="")})
     assert missing_row == ["[cycle] Cycle 1: '사이클 요약' 표에 행이 없음"]
+
+
+def test_mvp0_rule_rejects_in_items_for_later_milestones(tmp_path: Path) -> None:
+    milestones = "## 2. 마일스톤 상세\n\n### MS0 — 문제 검증\n- 검증 가설: H1\n\n### MS1 — 가치 검증\n- 검증 가설: H2\n"
+
+    def mvp(hypothesis: str, days: str = "4") -> str:
+        return (
+            "## 3. MVP 범위 (In / Out)\n\n| 기능 | In/Out | 검증 가설 | 비고 |\n|---|---|---|---|\n"
+            f"| 요약 페이지 | In | {hypothesis} | |\n| 이벤트 | In | — | 측정 장치 |\n\n구축 기간 추정 (1인): {days}일\n"
+        )
+
+    rule = validate_prd.rule_mvp_is_ms0_scope
+    assert _run(rule, tmp_path, {"09-milestones.md": milestones, "03-solution-and-mvp.md": mvp("H1")}) == []
+    assert len(_run(rule, tmp_path, {"03-solution-and-mvp.md": mvp("H2")})) == 1
+    assert len(_run(rule, tmp_path, {"03-solution-and-mvp.md": mvp("H1", days="12")})) == 1
+
+
+def test_id_patterns_match_ids_followed_by_korean_particles() -> None:
+    assert validate_prd.H_ID_RE.findall("H1은 통과, H12가 남음") == ["H1", "H12"]
+    assert validate_prd.M_ID_RE.findall("M7이 30% 이상, MS0, PM1") == ["M7"]
