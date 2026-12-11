@@ -64,3 +64,47 @@ describe('isTargeted', () => {
     expect(flags.isTargeted({ enabled: true }, 'proteinj')).toBe(false);
   });
 });
+
+describe('isEnabled', () => {
+  const config = {
+    'show-scorecard': { enabled: false },
+    'enable-recommendation': { enabled: true },
+    'show-beta-watchlist': { enabled: false, users: ['proteinj'] },
+  };
+
+  test('follows the enabled value when nothing else applies', () => {
+    expect(flags.isEnabled(config, 'enable-recommendation')).toBe(true);
+    expect(flags.isEnabled(config, 'show-scorecard')).toBe(false);
+  });
+
+  test('treats an unknown flag as off', () => {
+    expect(flags.isEnabled(config, 'no-such-flag')).toBe(false);
+  });
+
+  test('turns on only for targeted users', () => {
+    expect(flags.isEnabled(config, 'show-beta-watchlist', { userId: 'proteinj' })).toBe(true);
+    expect(flags.isEnabled(config, 'show-beta-watchlist', { userId: 'someone' })).toBe(false);
+  });
+
+  test('turns a flag on with an environment variable', () => {
+    // Arrange: 꺼져 있는 플래그와 켜는 환경 변수
+    const env = { FEATURE_SHOW_SCORECARD: 'true' };
+
+    // Act
+    const enabled = flags.isEnabled(config, 'show-scorecard', { env });
+
+    // Assert
+    expect(enabled).toBe(true);
+  });
+
+  test('turns a flag off with an environment variable even for targeted users', () => {
+    // Arrange: 대상 사용자와 끄는 환경 변수 (킬 스위치)
+    const env = { FEATURE_SHOW_BETA_WATCHLIST: 'false' };
+
+    // Act
+    const enabled = flags.isEnabled(config, 'show-beta-watchlist', { userId: 'proteinj', env });
+
+    // Assert
+    expect(enabled).toBe(false);
+  });
+});
