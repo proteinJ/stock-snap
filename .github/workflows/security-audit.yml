@@ -1,0 +1,54 @@
+name: security-audit
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run npm audit and report to issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ ! -f packages/flags/package-lock.json ]; then
+            echo "packages/flags/package-lock.json이 없어 건너뜁니다." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # 취약점이 있으면 npm audit이 0이 아닌 코드로 끝나므로 결과 JSON만 받는다
+          (cd packages/flags && npm audit --json) > audit.json || true
+          jq -e '.metadata.vulnerabilities' audit.json > /dev/null
+
+          {
+            echo "packages/flags 대상 \`npm audit\` 결과입니다. ($(date -u +%F) UTC, [실행 로그]($RUN_URL))"
+            echo
+            echo "| 심각도 | 건수 |"
+            echo "| --- | --- |"
+            jq -r '.metadata.vulnerabilities | to_entries[] | "| \(.key) | \(.value) |"' audit.json
+            echo
+            echo "### 취약 패키지"
+            jq -r 'if (.vulnerabilities | length) == 0 then "없음"
+              else .vulnerabilities | to_entries[]
+                | "- `\(.key)` (\(.value.severity)) 영향 범위 `\(.value.range)`, 자동 수정 \(if .value.fixAvailable then "가능" else "불가" end)"
+              end' audit.json
+          } > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+          title="주간 npm audit 리포트"
+          gh label create security --color B60205 --description "보안 스캔 결과" 2> /dev/null || true
+          number=$(gh issue list --label security --state open --search "in:title $title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh issue create --title "$title" --label security --body-file report.md
+          fi
