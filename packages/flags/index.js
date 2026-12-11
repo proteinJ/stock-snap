@@ -22,24 +22,13 @@ function isTargeted(flag, userId) {
   return Boolean(userId) && (flag.users || []).includes(userId);
 }
 
-function isEnabled(flags, flagName, context = {}) {
+// 판정 순서: 환경 변수 > 대상 사용자 > 설정의 enabled 값
+function isEnabled(flags, flagName, { userId, env } = {}) {
   const flag = flags[flagName];
-  if (flag) {
-    const override = envOverride(flagName, context.env);
-    if (override === true) {
-      return true;
-    } else if (override === false) {
-      return false;
-    } else {
-      if (isTargeted(flag, context.userId)) {
-        return true;
-      } else {
-        return flag.enabled === true;
-      }
-    }
-  } else {
-    return false;
-  }
+  if (!flag) return false;
+  const override = envOverride(flagName, env);
+  if (override !== undefined) return override;
+  return isTargeted(flag, userId) || flag.enabled === true;
 }
 
 module.exports = {
