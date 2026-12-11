@@ -47,3 +47,20 @@ describe('envOverride', () => {
     expect(flags.envOverride('show-scorecard', { FEATURE_SHOW_SCORECARD: 'yes' })).toBeUndefined();
   });
 });
+
+describe('isTargeted', () => {
+  const flag = { enabled: false, users: ['proteinj', 'tester01'] };
+
+  test('returns true for a user in the users list', () => {
+    expect(flags.isTargeted(flag, 'proteinj')).toBe(true);
+  });
+
+  test('returns false for other users or when there is no user id', () => {
+    expect(flags.isTargeted(flag, 'someone')).toBe(false);
+    expect(flags.isTargeted(flag, undefined)).toBe(false);
+  });
+
+  test('returns false when the flag has no users list', () => {
+    expect(flags.isTargeted({ enabled: true }, 'proteinj')).toBe(false);
+  });
+});
