@@ -108,3 +108,55 @@ describe('isEnabled', () => {
     expect(enabled).toBe(false);
   });
 });
+
+describe('getVariant', () => {
+  const experiments = {
+    'experiment-reason-preview': { variants: ['A', 'B'], weights: [50, 50] },
+  };
+
+  test('returns one of the variants', () => {
+    const variant = flags.getVariant(experiments, 'experiment-reason-preview', 'proteinj');
+    expect(['A', 'B']).toContain(variant);
+  });
+
+  test('always assigns the same user to the same variant', () => {
+    // Arrange: 첫 할당 결과
+    const first = flags.getVariant(experiments, 'experiment-reason-preview', 'user-42');
+
+    for (let i = 0; i < 20; i += 1) {
+      // Act: 같은 사용자로 다시 할당
+      const again = flags.getVariant(experiments, 'experiment-reason-preview', 'user-42');
+
+      // Assert: 처음과 같은 variant
+      expect(again).toBe(first);
+    }
+  });
+
+  test('splits 1000 users close to the 50:50 weights', () => {
+    // Act: A에 할당된 사용자 수 세기
+    let a = 0;
+    for (let i = 0; i < 1000; i += 1) {
+      if (flags.getVariant(experiments, 'experiment-reason-preview', `user-${i}`) === 'A') a += 1;
+    }
+
+    // Assert
+    expect(a).toBeGreaterThan(400);
+    expect(a).toBeLessThan(600);
+  });
+
+  test('follows the weights when they are not equal', () => {
+    const all = { 'experiment-all-b': { variants: ['A', 'B'], weights: [0, 100] } };
+    for (let i = 0; i < 100; i += 1) {
+      expect(flags.getVariant(all, 'experiment-all-b', `user-${i}`)).toBe('B');
+    }
+  });
+
+  test("returns 'A' for an unknown experiment", () => {
+    expect(flags.getVariant(experiments, 'no-such-experiment', 'proteinj')).toBe('A');
+  });
+
+  test('falls back to the first variant when the weights do not cover the hash', () => {
+    const partial = { 'experiment-partial': { variants: ['A', 'B'], weights: [0, 0] } };
+    expect(flags.getVariant(partial, 'experiment-partial', 'proteinj')).toBe('A');
+  });
+});
