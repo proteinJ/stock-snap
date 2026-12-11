@@ -64,11 +64,12 @@ Tests:       27 passed, 27 total
 - 버그 수정도 같은 순서로 했습니다. 숫자 사용자 ID가 모두 0으로 해싱되는 문제를 테스트로 먼저 재현하고(RED) 고쳤습니다(GREEN). 이 수정이 패키지 1.0.1입니다.
 - 커밋을 하나씩 체크아웃해서 `npm test`를 돌리면 실패 → 통과 순서를 확인할 수 있습니다.
 
-## 3. 강의자료에 없어서 정한 것, 다르게 한 것
+## 3. 강의자료와 다르게 한 것
 
-- 강의자료에는 "Git 커밋 메시지에 TDD 단계 명시 (feat/test/refactor)"라고만 있고(p.34), 어느 타입이 어느 단계인지는 없습니다. 그래서 RED는 `test`, GREEN은 `feat`(버그 수정은 `fix`), REFACTOR는 `refactor`로 쓰고 제목 끝에 단계를 괄호로 적었습니다.
-- 강의자료의 TDD 실습은 Todo App의 CRUD 기능 5개입니다(p.34). Canvas 과제 문구가 "핵심 기능 5개 이상"이라서 이 프로젝트에 필요한 플래그 함수 6개로 했습니다.
-- 강의자료 예제는 `import`/`export`를 쓰는데, 이 패키지는 `require`/`module.exports`로 썼습니다. 같은 파일을 브라우저 `<script>`와 Node 양쪽에서 쓰고, Jest를 Babel 설정 없이 돌리려고 그렇게 했습니다.
-- 워크플로의 Node 버전은 강의자료의 `'20'`(p.23) 대신 수업 실습 환경으로 공지된 22를, `actions/checkout`은 저장소의 다른 워크플로와 같은 버전을 썼습니다.
-- 강의자료의 CI 순서에는 린트가 먼저 있습니다(p.23). JS 린터는 넣지 않았고, 린트는 기존 `ci.yml`의 `ruff`(Python)만 있습니다.
-- 테스트는 전부 단위 테스트입니다. 통합 테스트와 E2E 테스트(p.6의 70/20/10 비율)는 선택 과제라서 하지 않았습니다.
+- 커밋 타입은 RED=`test`, GREEN=`feat`(버그 수정은 `fix`), REFACTOR=`refactor`로 정했습니다(p.34).
+- 브라우저와 Node에서 같은 파일을 쓰려고 `require`/`module.exports`를 썼고, Node는 22를 씁니다.
+- 선택 과제(E2E, 레거시 테스트 보강)는 하지 않았습니다.
+
+## 제출 URL
+
+- https://github.com/proteinJ/stock-snap/blob/main/docs/assignments/week12.md

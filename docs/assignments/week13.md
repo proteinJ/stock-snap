@@ -67,3 +67,7 @@ node experiments/week13-ab/simulate.js     # events.jsonl 다시 만들기 (시�
 node experiments/week13-ab/analyze.js      # results.md 다시 만들기
 node --test experiments/week13-ab/week13.test.js
 ```
+
+## 제출 URL
+
+- https://github.com/proteinJ/stock-snap/blob/main/docs/assignments/week13.md

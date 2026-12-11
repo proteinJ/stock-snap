@@ -13,8 +13,7 @@ const EXPERIMENT = 'experiment-reason-preview';
 const SEED = 20270111;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
-// PRD 06의 E4(H2 검증) 계획 기간 첫날. 월요일이다
-const START = Date.parse('2027-01-11T00:00:00+09:00');
+// 시각은 실제 날짜가 아니라 실험 1일차(월요일) 0시부터의 경과 시간이다
 
 // 시드가 같으면 항상 같은 난수열을 내는 생성기 (mulberry32)
 function createRandom(seed) {
@@ -61,16 +60,18 @@ function simulate() {
       // 사이트와 똑같이 방문할 때마다 variant를 다시 계산한다
       const variant = flags.getVariant(config.experiments, EXPERIMENT, user.userId);
       const props = { experiment: EXPERIMENT, variant, userId: user.userId, persona: user.id, simulated: true };
-      const timestamp = START + day * DAY + 17 * HOUR + Math.floor(random() * 5 * HOUR);
+      const elapsedMs = day * DAY + 17 * HOUR + Math.floor(random() * 5 * HOUR);
+      // createAnalytics가 붙이는 현재 시각은 지우고 일차와 경과 시간만 남긴다
+      const when = { timestamp: undefined, day: day + 1 };
 
-      analytics.track('experiment_viewed', { ...props, timestamp });
+      analytics.track('experiment_viewed', { ...props, ...when, elapsedMs });
       if (random() < clickProbability(user)) {
-        analytics.track('experiment_converted', { ...props, timestamp: timestamp + 5000 + Math.floor(random() * 55000) });
+        analytics.track('experiment_converted', { ...props, ...when, elapsedMs: elapsedMs + 5000 + Math.floor(random() * 55000) });
       }
     }
   }
 
-  const events = analytics.events.slice().sort((a, b) => a.timestamp - b.timestamp);
+  const events = analytics.events.slice().sort((a, b) => a.elapsedMs - b.elapsedMs);
   return { users, events };
 }
 
@@ -84,4 +85,4 @@ if (require.main === module) {
   console.log(`events.jsonl: ${events.length}건`);
 }
 
-module.exports = { simulate, toJsonl, visitProbability, clickProbability, START, DAY, EXPERIMENT };
+module.exports = { simulate, toJsonl, visitProbability, clickProbability, EXPERIMENT };
