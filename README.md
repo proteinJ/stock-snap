@@ -81,3 +81,7 @@
 - 사이트: https://proteinj.github.io/stock-snap/
 - 제안서 원본: [docs/PROPOSAL.md](docs/PROPOSAL.md)
 - 라이선스: MIT
+
+## PRD
+
+린 PRD 12개 파일은 [`docs/prd/`](docs/prd/00-overview.md)에 있다. 만드는 스킬은 `.claude/skills/lean-prd/`, 검증은 `python3 .claude/skills/lean-prd/scripts/validate_prd.py docs/prd`.
