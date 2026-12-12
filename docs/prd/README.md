@@ -1,6 +1,6 @@
 # docs/prd
 
-이 폴더는 `lean-prd` Skill이 채웁니다. 직접 파일을 만들지 말고 Claude Code에서 Skill을 호출하세요.
+이 폴더는 `lean-prd` Skill이 채웁니다. 직접 파일을 만들지 말고 Skill을 호출하세요.
 
 생성 후 구조:
 
