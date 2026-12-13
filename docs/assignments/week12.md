@@ -65,11 +65,23 @@ Tests:       27 passed, 27 total
 - 버그 수정도 같은 순서로 했습니다. 숫자 사용자 ID가 모두 0으로 해싱되는 문제를 테스트로 먼저 재현하고(RED) 고쳤습니다(GREEN). 이 수정이 패키지 1.0.1입니다.
 - 커밋을 하나씩 체크아웃해서 `npm test`를 돌리면 실패 → 통과 순서를 확인할 수 있습니다.
 
-## 3. 강의자료와 다르게 한 것
+## 3. 선택 과제: Playwright E2E와 레거시 테스트 보강
+
+| 항목 | 위치 |
+|---|---|
+| E2E 시나리오 1개 | [`e2e/recommendation.spec.js`](../../e2e/recommendation.spec.js) |
+| 설정 (실패 시 스크린샷) | [`e2e/playwright.config.js`](../../e2e/playwright.config.js)의 `screenshot: 'only-on-failure'` |
+| CI 워크플로 | [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml) |
+| 실행 결과 | https://github.com/proteinJ/stock-snap/actions/workflows/e2e.yml |
+
+- 시나리오: 베타 참여자(`?user=proteinj`)가 사이트를 열면 베타 카드와 variant B 화면이 보이고, "근거 자세히 보기"를 누르면 근거가 펼쳐지며 `experiment_viewed`, `experiment_converted` 이벤트가 순서대로 남는지 확인합니다.
+- 실패하면 Playwright가 `e2e/test-results/`에 스크린샷을 남기고, 워크플로의 `if: failure()` 단계가 `playwright-screenshots` 아티팩트로 올립니다. 로컬에서 버튼 이름을 일부러 틀리게 바꿔 실패시켜서 스크린샷 파일이 생기는 것을 확인했습니다.
+- 레거시 테스트 보강: 기존 Python 코드(`scripts/dora.py`)에 테스트를 추가해 커버리지를 42%에서 98%로 올렸습니다([`tests/test_dora_coverage.py`](../../tests/test_dora_coverage.py)). 리팩토링은 하지 않았습니다.
+
+## 4. 강의자료와 다르게 한 것
 
 - 커밋 타입은 RED=`test`, GREEN=`feat`(버그 수정은 `fix`), REFACTOR=`refactor`로 정했습니다(p.34).
 - 브라우저와 Node에서 같은 파일을 쓰려고 `require`/`module.exports`를 썼고, Node는 22를 씁니다.
-- 선택 과제 중 E2E는 하지 않았습니다. 기존 Python 코드(`scripts/dora.py`)는 테스트를 보강해 커버리지를 42%에서 98%로 올렸고, 리팩토링은 하지 않았습니다.
 
 ## 제출 URL
 

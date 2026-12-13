@@ -1,0 +1,46 @@
+name: e2e
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'e2e/**', '.github/workflows/e2e.yml']
+  pull_request:
+    branches: [main]
+    paths: ['site/**', 'e2e/**', '.github/workflows/e2e.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E scenario
+        run: npx playwright test
+
+      # 실패하면 Playwright가 남긴 스크린샷을 아티팩트로 저장한다
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-screenshots
+          path: e2e/test-results/
+          retention-days: 7
