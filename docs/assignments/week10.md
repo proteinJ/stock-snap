@@ -51,7 +51,8 @@ $ curl -s https://stock-snap-pi.vercel.app/api/health
 {"status":"ok","version":"e84230680b7c45420b8e790d7289a9e475b9f3ed","time":"2026-12-13T04:38:43.435Z"}
 ```
 
-- healthcheck 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49067555033, https://github.com/proteinJ/stock-snap/actions/runs/49120990534 (둘 다 수동 실행. 매시 17분 스케줄 실행은 12-13 기준 아직 기록이 없음)
+- healthcheck 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49067555033, https://github.com/proteinJ/stock-snap/actions/runs/49120990534 (둘 다 수동 실행)
+- 스케줄 실행: 이 문서를 쓰는 시점(2026-12-13 23:50)에는 첫 자동 실행을 기다리는 중입니다. 스케줄(`17,47 * * * *`)은 등록돼 있지만 GitHub Actions의 스케줄 실행이 지연되고 있습니다(같은 저장소의 `dora` 워크플로도 예약보다 4~5시간 늦게 실행됨). 이후 실행된 기록은 [스케줄 실행 목록](https://github.com/proteinJ/stock-snap/actions/workflows/healthcheck.yml?query=event%3Aschedule)에서 볼 수 있습니다.
 
 ## 올릴 때 한 일
 
