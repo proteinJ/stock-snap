@@ -1,5 +1,5 @@
 # 루트가 아닌 사용자(nginx)로 실행되는 이미지. 포트는 8080
-FROM nginxinc/nginx-unprivileged:1.28-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 
 LABEL org.opencontainers.image.source="https://github.com/proteinJ/stock-snap"
 
