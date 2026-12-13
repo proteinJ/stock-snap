@@ -11,6 +11,7 @@
 | 커버리지 기준 80% | [`packages/flags/package.json`](../../packages/flags/package.json)의 `jest.coverageThreshold` |
 | CI 워크플로 | [`.github/workflows/test.yml`](../../.github/workflows/test.yml) |
 | CI 실행 결과 | https://github.com/proteinJ/stock-snap/actions/workflows/test.yml |
+| Python 쪽 (`scripts/`) | [`tests/test_dora_coverage.py`](../../tests/test_dora_coverage.py) 등 pytest 57개, [`reusable-test.yml`](../../.github/workflows/reusable-test.yml)에서 `pytest --cov=scripts --cov-fail-under=80`으로 80% 미만이면 CI 실패. 커버리지 98% |
 
 - 구현 `index.js` 옆에 테스트 `index.test.js`를 두고, `describe`로 묶어 `test`로 케이스를 씁니다(p.10).
 - 테스트 이름은 시나리오와 기대 결과가 드러나는 문장으로 쓰고, 단계가 나뉘는 테스트는 Arrange / Act / Assert 주석으로 구분했습니다(p.33 AAA 패턴, 명확한 이름).
