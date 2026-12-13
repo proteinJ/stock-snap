@@ -35,3 +35,7 @@ jobs:
       # 13주차 A/B 시뮬레이션: 계산 로직과 재현성(같은 시드 → 같은 로그) 검사
       - name: Run experiment self-check
         run: node --test ../../experiments/week13-ab/week13.test.js
+
+      # 11주차 Canary 롤아웃: 단계별 대상 포함 관계와 헬스체크 실패 시 롤백 검사
+      - name: Run canary scenario check
+        run: node --test ../../experiments/week11-canary/canary.test.js
