@@ -23,9 +23,9 @@ git tag flags-v1.0.1 origin/main
 git push origin flags-v1.0.1
 ```
 
-- 1.0.0 실행 URL: (첫 배포 후 채우기)
-- 1.0.1 실행 URL: (배포 후 채우기)
-- 패키지 URL: https://github.com/proteinJ/stock-snap/pkgs/npm/stock-snap-flags (첫 배포 후 생성)
+- 1.0.0 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49067188750
+- 1.0.1 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49067299260
+- 패키지 URL: https://github.com/proteinJ/stock-snap/pkgs/npm/stock-snap-flags
 
 ## ② Docker 이미지 자동 빌드/푸시와 로컬 실행 검증
 
@@ -62,8 +62,8 @@ healthy
 $ docker exec stock-snap whoami
 nginx
 ```
-- 워크플로 실행 URL: (첫 실행 후 채우기)
-- 패키지 URL: https://github.com/proteinJ/stock-snap/pkgs/container/stock-snap (첫 푸시 후 생성)
+- 워크플로 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49066000194 (첫 시도는 GHCR 푸시가 `denied`로 실패했고 재실행에서 성공)
+- 패키지 URL: https://github.com/proteinJ/stock-snap/pkgs/container/stock-snap
 
 ## ③ Dependabot 정책과 보안 스캔 자동화
 
@@ -83,16 +83,15 @@ gh issue list --label security
 ```
 
 - Dependabot 실행 기록: Insights → Dependency graph → Dependabot
-- 보안 리포트 이슈 URL: (첫 실행 후 채우기)
-- 자동머지된 PR URL: (생기면 채우기)
+- 보안 리포트 이슈 URL: https://github.com/proteinJ/stock-snap/issues/48 ([실행 기록](https://github.com/proteinJ/stock-snap/actions/runs/49067556924))
+- 자동머지된 PR URL: https://github.com/proteinJ/stock-snap/pull/46 (docker), https://github.com/proteinJ/stock-snap/pull/47 (pip minor·patch 그룹)
 
-## 올리기 전에 할 일
+## 올릴 때 한 일
 
-1. flags-tdd 브랜치를 먼저 **Rebase and merge**로 합칩니다. Squash로 합치면 TDD 커밋과 1.0.0 커밋이 사라집니다. `packages/flags`가 없으면 Dependabot의 npm 항목이 오류로 표시되고, 보안 스캔은 건너뜁니다.
-2. Settings → General → **Allow auto-merge**를 켭니다. (지금은 꺼져 있습니다.)
-3. main에 필수 상태 체크가 있는 브랜치 보호 규칙을 겁니다. (지금은 보호 규칙이 없습니다.)
-   규칙이 없으면 `--auto`가 CI를 기다리지 않거나 실패할 수 있습니다. 어느 쪽인지는 확인이 필요합니다.
-4. 첫 이미지 푸시 뒤 패키지가 private이면 Package settings에서 public으로 바꿉니다. 그래야 로그인 없이 `docker pull`이 됩니다.
+1. flags-tdd 브랜치를 먼저 **Rebase and merge**로 합쳤습니다. Squash로 합치면 TDD 커밋과 1.0.0 커밋이 사라집니다. `packages/flags`가 없으면 Dependabot의 npm 항목이 오류로 표시되고, 보안 스캔은 건너뜁니다.
+2. Settings → General → **Allow auto-merge**를 켰습니다.
+3. main에는 브랜치 보호 규칙을 걸지 않았습니다. 그래서 위 두 PR은 `--auto`가 CI를 기다리지 않고 바로 병합됐습니다. CI 통과를 조건으로 하려면 필수 상태 체크가 있는 보호 규칙이 필요합니다.
+4. 이미지는 로그인 없이 태그 목록이 조회되는 것을 확인했습니다(`latest`, 커밋 SHA).
 
 ## 제출 URL
 
