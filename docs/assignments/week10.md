@@ -32,7 +32,7 @@
 |---|---|---|
 | 서버리스 함수 | [`api/health.js`](../../api/health.js) | `GET /api/health`가 상태, 버전(커밋 SHA), 시각을 JSON으로 반환 |
 | 배포 자동화 | Vercel Git 연동 + `vercel.json` | 푸시하면 사이트와 함수가 같이 배포됨 |
-| 헬스체크/모니터링 | [`.github/workflows/healthcheck.yml`](../../.github/workflows/healthcheck.yml) | 매시 17분과 수동 실행. 강의자료(p.31)처럼 `curl`로 30회(5분간) 확인하고, 끝까지 실패하면 `if: failure()`로 `incident` 이슈 생성 |
+| 헬스체크/모니터링 | [`.github/workflows/healthcheck.yml`](../../.github/workflows/healthcheck.yml) | 매시 17분·47분과 수동 실행. 강의자료(p.31)처럼 `curl`로 30회(5분간) 확인하고, 끝까지 실패하면 `if: failure()`로 `incident` 이슈 생성 |
 
 자동 롤백은 넣지 않았습니다. 배포를 Vercel이 하기 때문에 워크플로에 되돌릴 배포 단계가 없어서, 실패하면 `incident` 이슈로 알리는 데까지만 합니다.
 
