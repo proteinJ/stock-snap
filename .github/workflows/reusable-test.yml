@@ -39,5 +39,6 @@ jobs:
             echo "STOCK_API_KEY is injected"
           fi
 
-      - name: Run tests
-        run: pytest
+      # scripts/ 커버리지가 80% 아래면 실패한다
+      - name: Run tests with coverage
+        run: pytest --cov=scripts --cov-fail-under=80

@@ -80,7 +80,7 @@ def test_reusable_test_workflow_uses_matrix_input_and_secret() -> None:
         step["env"]["STOCK_API_KEY"] for step in job["steps"] if "STOCK_API_KEY" in step.get("env", {})
     ]
     assert secret_envs == ["${{ secrets.STOCK_API_KEY }}"]
-    assert job["steps"][-1]["run"] == "pytest"
+    assert job["steps"][-1]["run"] == "pytest --cov=scripts --cov-fail-under=80"
 
 
 def test_deploy_workflow_is_selective_and_runs_build_test_deploy() -> None:
