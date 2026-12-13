@@ -67,6 +67,7 @@ python3 -m http.server 8000 --directory site
 | 대상 판정과 롤아웃·롤백 로직 | [`experiments/week11-canary/canary.js`](../../experiments/week11-canary/canary.js) |
 | 시나리오 검사 5개 | [`experiments/week11-canary/canary.test.js`](../../experiments/week11-canary/canary.test.js) |
 | 실행 워크플로 | [`.github/workflows/canary.yml`](../../.github/workflows/canary.yml) (수동 실행) |
+| 실행 결과 | https://github.com/proteinJ/stock-snap/actions/runs/49122162657 (실행 요약에 단계별 표) |
 
 - 대상 판정은 A/B와 같은 `hashUserId`(0-99)를 씁니다. 해시가 비율보다 작으면 대상이라서, 비율을 올려도 먼저 들어온 사용자는 계속 대상입니다.
 - 단계마다 `/api/health`를 호출해서 200과 `status: ok`가 아니면 그 자리에서 멈추고 0%로 되돌립니다.

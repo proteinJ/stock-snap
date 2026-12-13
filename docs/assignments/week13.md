@@ -84,7 +84,8 @@ Build → Measure → Learn(BML) 한 사이클을 사이트의 추천 카드 실
 |---|---|
 | 실험 백로그 | `experiment` 라벨 이슈. 양식은 [`.github/ISSUE_TEMPLATE/experiment.md`](../../.github/ISSUE_TEMPLATE/experiment.md) |
 | 지표 수집과 주간 리포트 | [`.github/workflows/experiment-report.yml`](../../.github/workflows/experiment-report.yml) |
-| 실행 결과 | https://github.com/proteinJ/stock-snap/actions/workflows/experiment-report.yml |
+| 실행 결과 | https://github.com/proteinJ/stock-snap/actions/runs/49122165552, 리포트 이슈 https://github.com/proteinJ/stock-snap/issues/56 |
+| 백로그 이슈 | https://github.com/proteinJ/stock-snap/issues/54 (실제 방문자 재측정), https://github.com/proteinJ/stock-snap/issues/55 (이벤트 전송 장치) |
 
 - 워크플로는 매주 월요일과 수동 실행에서 `analyze.js`로 `events.jsonl`의 지표를 다시 계산하고, 열린 백로그 이슈 목록과 지표 표를 "주간 실험 리포트" 이슈에 씁니다. 열린 리포트 이슈가 있으면 본문을 갱신합니다.
 - GitHub Projects 보드는 만들지 않았고 이슈 라벨로만 관리합니다.

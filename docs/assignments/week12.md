@@ -72,7 +72,7 @@ Tests:       27 passed, 27 total
 | E2E 시나리오 1개 | [`e2e/recommendation.spec.js`](../../e2e/recommendation.spec.js) |
 | 설정 (실패 시 스크린샷) | [`e2e/playwright.config.js`](../../e2e/playwright.config.js)의 `screenshot: 'only-on-failure'` |
 | CI 워크플로 | [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml) |
-| 실행 결과 | https://github.com/proteinJ/stock-snap/actions/workflows/e2e.yml |
+| 실행 결과 | https://github.com/proteinJ/stock-snap/actions/runs/49122168171 |
 
 - 시나리오: 베타 참여자(`?user=proteinj`)가 사이트를 열면 베타 카드와 variant B 화면이 보이고, "근거 자세히 보기"를 누르면 근거가 펼쳐지며 `experiment_viewed`, `experiment_converted` 이벤트가 순서대로 남는지 확인합니다.
 - 실패하면 Playwright가 `e2e/test-results/`에 스크린샷을 남기고, 워크플로의 `if: failure()` 단계가 `playwright-screenshots` 아티팩트로 올립니다. 로컬에서 버튼 이름을 일부러 틀리게 바꿔 실패시켜서 스크린샷 파일이 생기는 것을 확인했습니다.
