@@ -78,7 +78,18 @@ Build → Measure → Learn(BML) 한 사이클을 사이트의 추천 카드 실
 - 확인한 것: 실험 파이프라인은 동작합니다. 플래그로 variant를 나누고, 이벤트를 기록하고, 로그에서 지표 표를 다시 만드는 데까지 같은 코드로 재현됩니다.
 - 다음에 할 일: 배포된 사이트(https://proteinj.github.io/stock-snap/)를 초대한 사용자에게 열어 2주 동안 `experiment_viewed`, `experiment_converted`를 모으고, 같은 `analyze.js`로 M2를 계산해 그때 Pivot/Persevere를 정합니다. 사이트는 지금 이 이벤트를 방문자 브라우저의 localStorage에만 쌓으므로, 한곳에 모으려면 전송 장치를 먼저 붙여야 합니다.
 
-## 4. 확인 방법
+## 4. 선택 과제: 실험 백로그와 주간 리포트 자동화
+
+| 항목 | 위치 |
+|---|---|
+| 실험 백로그 | `experiment` 라벨 이슈. 양식은 [`.github/ISSUE_TEMPLATE/experiment.md`](../../.github/ISSUE_TEMPLATE/experiment.md) |
+| 지표 수집과 주간 리포트 | [`.github/workflows/experiment-report.yml`](../../.github/workflows/experiment-report.yml) |
+| 실행 결과 | https://github.com/proteinJ/stock-snap/actions/workflows/experiment-report.yml |
+
+- 워크플로는 매주 월요일과 수동 실행에서 `analyze.js`로 `events.jsonl`의 지표를 다시 계산하고, 열린 백로그 이슈 목록과 지표 표를 "주간 실험 리포트" 이슈에 씁니다. 열린 리포트 이슈가 있으면 본문을 갱신합니다.
+- GitHub Projects 보드는 만들지 않았고 이슈 라벨로만 관리합니다.
+
+## 5. 확인 방법
 
 ```bash
 node experiments/week13-ab/simulate.js     # events.jsonl 다시 만들기 (시드 고정, 같은 결과)
