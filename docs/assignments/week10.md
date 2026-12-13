@@ -15,7 +15,7 @@
 
 - Pages URL: https://proteinj.github.io/stock-snap/
 - Vercel Production URL: https://stock-snap-pi.vercel.app/
-- 프리뷰가 달린 PR URL: (연결 후 PR 하나 열어서 채우기)
+- 프리뷰가 달린 PR URL: https://github.com/proteinJ/stock-snap/pull/49 (Vercel 봇 댓글과 `Vercel` 체크에 Preview 배포가 표시됨. Preview 주소는 Vercel 기본 설정인 Deployment Protection 때문에 로그인해야 열림)
 
 ## ② Docker 기반 배포 파이프라인 전략
 
