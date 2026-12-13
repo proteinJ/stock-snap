@@ -14,7 +14,7 @@
 - Vercel은 강의의 실습 과제 2(p.32–36)처럼 저장소를 import해서 PR 프리뷰와 Production 배포를 받습니다. Actions + Secrets 방식(p.10)과의 차이와 연결 절차는 [`docs/deploy/vercel.md`](../deploy/vercel.md)에 있습니다.
 
 - Pages URL: https://proteinj.github.io/stock-snap/
-- Vercel Production URL: (연결 후 채우기)
+- Vercel Production URL: https://stock-snap-pi.vercel.app/
 - 프리뷰가 달린 PR URL: (연결 후 PR 하나 열어서 채우기)
 
 ## ② Docker 기반 배포 파이프라인 전략
@@ -39,21 +39,27 @@
 확인 방법:
 
 ```bash
-curl -s https://<배포 주소>/api/health
+curl -s https://stock-snap-pi.vercel.app/api/health
 gh workflow run healthcheck.yml
 gh run list --workflow healthcheck.yml --limit 3
 ```
 
-- 헬스체크 응답: (연결 후 `curl` 결과 붙여넣기)
-- healthcheck 실행 URL: (첫 실행 후 채우기)
+- 헬스체크 응답 (2026-12-13):
 
-## 올리기 전에 할 일
+```text
+$ curl -s https://stock-snap-pi.vercel.app/api/health
+{"status":"ok","version":"e84230680b7c45420b8e790d7289a9e475b9f3ed","time":"2026-12-13T04:38:43.435Z"}
+```
 
-1. 이 브랜치를 main에 머지합니다.
-2. Vercel에서 저장소를 import합니다. ([절차](../deploy/vercel.md))
-3. 저장소 변수 `VERCEL_URL`을 등록합니다. 없으면 `healthcheck`는 건너뜁니다.
+- healthcheck 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49067555033
+
+## 올릴 때 한 일
+
+1. 이 브랜치를 main에 머지했습니다.
+2. Vercel에서 저장소를 import했습니다. ([절차](../deploy/vercel.md))
+3. 저장소 변수 `VERCEL_URL`을 등록했습니다. 없으면 `healthcheck`는 건너뜁니다.
 
 ## 제출 URL
 
 - 배포 워크플로: https://github.com/proteinJ/stock-snap/actions/workflows/deploy.yml
-- 라이브 URL: (Vercel Production URL)
+- 라이브 URL: https://stock-snap-pi.vercel.app/
