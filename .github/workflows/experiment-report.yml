@@ -1,0 +1,52 @@
+name: experiment-report
+
+# 실험 지표를 다시 계산하고, 실험 백로그(experiment 라벨 이슈)와 함께 주간 리포트 이슈로 남긴다
+on:
+  schedule:
+    - cron: '30 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # 지표 수집: events.jsonl에서 variant별 M2를 다시 계산한다
+      - name: Collect metrics
+        run: node experiments/week13-ab/analyze.js
+
+      - name: Write weekly report issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="주간 실험 리포트"
+          gh label create experiment --color 5319E7 --description "제품 실험과 검증된 학습" 2> /dev/null || true
+          {
+            echo "$(date -u +%F) UTC 기준입니다. ([실행 로그]($RUN_URL))"
+            echo
+            echo "## 실험 백로그 (experiment 라벨, 열린 이슈)"
+            gh issue list --label experiment --state open --json number,title \
+              --jq "[.[] | select(.title != \"$title\")] | if length == 0 then \"없음\" else .[] | \"- #\(.number) \(.title)\" end"
+            echo
+            echo "## 지표"
+            # 첫 줄(머리말)과 제목은 빼고 표부터 넣는다
+            sed '1,3d' experiments/week13-ab/results.md
+          } > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+          number=$(gh issue list --label experiment --state open --search "in:title $title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh issue create --title "$title" --label experiment --body-file report.md
+          fi
