@@ -59,11 +59,24 @@ python3 -m http.server 8000 --directory site
 - 페이지 맨 아래 "플래그 상태"를 펼치면 사용자 ID, 플래그 값, variant, 쌓인 이벤트 수가 보입니다.
 - `?user=`를 안 붙이면 임의 ID(`anon-...`)를 만들어 브라우저에 저장하고 계속 씁니다.
 
-## 4. 강의자료와 다르게 한 것
+## 4. 선택 과제: Canary 롤아웃과 자동 롤백
+
+| 항목 | 위치 |
+|---|---|
+| 롤아웃 설정 (플래그, 단계 1 → 10 → 50 → 100%) | [`experiments/week11-canary/rollout.json`](../../experiments/week11-canary/rollout.json) |
+| 대상 판정과 롤아웃·롤백 로직 | [`experiments/week11-canary/canary.js`](../../experiments/week11-canary/canary.js) |
+| 시나리오 검사 5개 | [`experiments/week11-canary/canary.test.js`](../../experiments/week11-canary/canary.test.js) |
+| 실행 워크플로 | [`.github/workflows/canary.yml`](../../.github/workflows/canary.yml) (수동 실행) |
+
+- 대상 판정은 A/B와 같은 `hashUserId`(0-99)를 씁니다. 해시가 비율보다 작으면 대상이라서, 비율을 올려도 먼저 들어온 사용자는 계속 대상입니다.
+- 단계마다 `/api/health`를 호출해서 200과 `status: ok`가 아니면 그 자리에서 멈추고 0%로 되돌립니다.
+- 워크플로는 정상 엔드포인트(100%까지 진행)와 없는 엔드포인트(1%에서 롤백) 두 경우를 돌려 결과 표를 실행 요약에 남깁니다.
+- 실제 트래픽을 나누는 것은 아니고 시나리오 검증입니다. 사이트의 플래그 판정(`isEnabled`)에는 비율을 연결하지 않았습니다.
+
+## 5. 강의자료와 다르게 한 것
 
 - 목표 달성 이벤트 이름 `experiment_converted`와 판정 순서(환경 변수 > 대상 사용자 > `enabled`)는 강의자료에 없어서 정했습니다.
 - 정적 HTML 사이트라서 React 컴포넌트(p.37) 대신 플래그 이름과 같은 id의 영역을 보이거나 숨깁니다.
-- 선택 과제(Canary 롤아웃·자동 롤백)는 하지 않았습니다.
 
 ## 제출 URL
 

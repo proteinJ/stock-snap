@@ -1,0 +1,33 @@
+name: canary
+
+# Canary 롤아웃 시나리오 검증: 단계(1 → 10 → 50 → 100%)마다 헬스체크를 하고 실패하면 0%로 롤백한다
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rollout:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_URL: ${{ vars.VERCEL_URL }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Scenario tests
+        run: node --test experiments/week11-canary/canary.test.js
+
+      - name: Rollout with healthy endpoint
+        run: |
+          echo "### 정상 엔드포인트 (${VERCEL_URL%/}/api/health)" >> "$GITHUB_STEP_SUMMARY"
+          node experiments/week11-canary/canary.js "${VERCEL_URL%/}/api/health" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Rollout with failing endpoint
+        run: |
+          echo "### 실패하는 엔드포인트 (${VERCEL_URL%/}/api/no-such-health)" >> "$GITHUB_STEP_SUMMARY"
+          node experiments/week11-canary/canary.js "${VERCEL_URL%/}/api/no-such-health" | tee -a "$GITHUB_STEP_SUMMARY"
