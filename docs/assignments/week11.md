@@ -26,6 +26,7 @@
 | 환경 변수 | [`site/env.js`](../../site/env.js), [`deploy.yml`](../../.github/workflows/deploy.yml)의 `Inject feature flag env` 단계 |
 
 정적 사이트라서 환경 변수는 배포할 때 파일로 넣습니다. 저장소 Settings > Secrets and variables > Actions > Variables에 `FEATURE_SHOW_SCORECARD=true`를 넣고 deploy 워크플로를 실행하면, 워크플로가 `FEATURE_`로 시작하는 변수를 `site/env.js`에 써넣고 배포합니다.
+지금 저장소 변수에 `FEATURE_SHOW_SCORECARD=true`를 넣어 둔 상태라 https://proteinj.github.io/stock-snap/ 에 성적표 카드가 보입니다([배포 실행](https://github.com/proteinJ/stock-snap/actions/runs/49118400228)).
 환경 변수 방식은 값을 바꾸려면 재배포가 필요하다는 제약이 있습니다(p.13). 그래서 여기 Ops Flag도 끄려면 deploy 워크플로를 다시 돌려야 합니다.
 
 ## 2. A/B 테스트 (variant 2개)

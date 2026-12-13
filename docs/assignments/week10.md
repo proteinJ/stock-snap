@@ -51,7 +51,7 @@ $ curl -s https://stock-snap-pi.vercel.app/api/health
 {"status":"ok","version":"e84230680b7c45420b8e790d7289a9e475b9f3ed","time":"2026-12-13T04:38:43.435Z"}
 ```
 
-- healthcheck 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49067555033
+- healthcheck 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49067555033, https://github.com/proteinJ/stock-snap/actions/runs/49120990534 (둘 다 수동 실행. 매시 17분 스케줄 실행은 12-13 기준 아직 기록이 없음)
 
 ## 올릴 때 한 일
 

@@ -62,7 +62,7 @@ healthy
 $ docker exec stock-snap whoami
 nginx
 ```
-- 워크플로 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49066000194 (첫 시도는 GHCR 푸시가 `denied`로 실패했고 재실행에서 성공)
+- 워크플로 실행 URL: https://github.com/proteinJ/stock-snap/actions/runs/49066000194 (첫 시도는 GHCR 푸시가 `denied`로 실패했고 재실행에서 성공), https://github.com/proteinJ/stock-snap/actions/runs/49120987839 (base 이미지 1.31 업데이트 뒤 수동 실행)
 - 패키지 URL: https://github.com/proteinJ/stock-snap/pkgs/container/stock-snap
 
 ## ③ Dependabot 정책과 보안 스캔 자동화
