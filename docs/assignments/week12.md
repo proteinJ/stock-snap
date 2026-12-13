@@ -69,7 +69,7 @@ Tests:       27 passed, 27 total
 
 - 커밋 타입은 RED=`test`, GREEN=`feat`(버그 수정은 `fix`), REFACTOR=`refactor`로 정했습니다(p.34).
 - 브라우저와 Node에서 같은 파일을 쓰려고 `require`/`module.exports`를 썼고, Node는 22를 씁니다.
-- 선택 과제(E2E, 레거시 테스트 보강)는 하지 않았습니다.
+- 선택 과제 중 E2E는 하지 않았습니다. 기존 Python 코드(`scripts/dora.py`)는 테스트를 보강해 커버리지를 42%에서 98%로 올렸고, 리팩토링은 하지 않았습니다.
 
 ## 제출 URL
 

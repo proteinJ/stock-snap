@@ -74,7 +74,7 @@ Build → Measure → Learn(BML) 한 사이클을 사이트의 추천 카드 실
 - 이유 2: 로그가 LLM 페르소나 10명을 기준으로 만든 14일치(실제로 로그에 나온 사람은 8명)라 통계적 결론은 내지 않습니다.
 - 이유 3: 실제 사람 5명의 설문도 근거·출처·원문 링크를 요구해 H2의 방향을 지지합니다. 그래서 가설을 버리지 않고(Pivot 아님) 같은 실험을 이어 갑니다.
 - 확인한 것: 실험 파이프라인은 동작합니다. 플래그로 variant를 나누고, 이벤트를 기록하고, 로그에서 지표 표를 다시 만드는 데까지 같은 코드로 재현됩니다.
-- 다음에 할 일: 배포된 사이트(https://proteinj.github.io/stock-snap/)를 초대한 사용자에게 열어 2주 동안 `experiment_viewed`, `experiment_converted`를 모으고, 같은 `analyze.js`로 M2를 계산해 그때 Pivot/Persevere를 정합니다. 사이트는 지금 이 이벤트를 브라우저 콘솔에만 남기므로, 모으려면 저장 장치를 먼저 붙여야 합니다.
+- 다음에 할 일: 배포된 사이트(https://proteinj.github.io/stock-snap/)를 초대한 사용자에게 열어 2주 동안 `experiment_viewed`, `experiment_converted`를 모으고, 같은 `analyze.js`로 M2를 계산해 그때 Pivot/Persevere를 정합니다. 사이트는 지금 이 이벤트를 방문자 브라우저의 localStorage에만 쌓으므로, 한곳에 모으려면 전송 장치를 먼저 붙여야 합니다.
 
 ## 4. 확인 방법
 
