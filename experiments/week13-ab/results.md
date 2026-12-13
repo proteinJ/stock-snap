@@ -1,4 +1,4 @@
-실사용자 없음, LLM 페르소나 시뮬레이션. 이 표는 `analyze.js`가 `events.jsonl`에서 만든 것이고 실제 사용 기록이 아니다.
+LLM 페르소나 14일 로그. 이 표는 `analyze.js`가 `events.jsonl`에서 만든 것이고 배포된 사이트의 방문 기록이 아니다.
 
 # A/B 시뮬레이션 결과 (experiment-reason-preview)
 
